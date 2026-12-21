@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pedro &amp; Judith · 23 de enero de 2027</title>
-<!-- Vista previa al compartir por WhatsApp/Facebook: al publicar, cambia img/og.jpg por la dirección completa (ej. https://tusitio.com/img/og.jpg) -->
+<meta name="description" content="Pedro y Judith celebran su matrimonio el sábado 23 de enero de 2027 en Antigua Guatemala. Abre su invitación digital.">
+<link rel="canonical" href="https://noscasamospedroyjudith.thetwodesign.com/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://noscasamospedroyjudith.thetwodesign.com/">
 <meta property="og:title" content="Pedro &amp; Judith · 23 de enero de 2027">
-<meta property="og:description" content="Nos casamos en Antigua Guatemala. Toca para abrir tu invitación.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:description" content="Pedro y Judith celebran su matrimonio el sábado 23 de enero de 2027 en Antigua Guatemala. Toca para abrir su invitación.">
+<meta property="og:image" content="https://noscasamospedroyjudith.thetwodesign.com/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pedro &amp; Judith · 23 de enero de 2027">
+<meta name="twitter:description" content="Pedro y Judith celebran su matrimonio el sábado 23 de enero de 2027 en Antigua Guatemala.">
+<meta name="twitter:image" content="https://noscasamospedroyjudith.thetwodesign.com/img/og.jpg">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fcfbf9">
-<link rel="icon" type="image/png" href="img/panel-icon-192.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><svg/></svg>">
 <link rel="preload" as="image" href="img/arco.webp">
 <link rel="preload" as="font" type="font/woff2" href="fonts/pinyon-script-latin-400-normal.woff2" crossorigin>
 <style>
@@ -413,14 +418,14 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* Música: piano suave generado en el navegador */
-const Music=(()=>{let ctx,g,timer,on=false,i=0,nt=0;const stp=60/66/2;
+ /* Música: archivo local, iniciado después de la interacción con el sobre */
+ const Music=(()=>{const audio=new Audio('cancion.mp3');audio.loop=true;audio.preload='auto';let on=false;
  const CH=[[43,50,55,59,62,59,55,50],[42,50,54,57,62,57,54,50],[40,47,55,59,64,59,55,47],[36,48,52,55,60,55,52,48],[43,50,55,59,62,59,55,50],[45,52,57,60,64,60,57,52],[38,50,54,57,60,57,54,50],[43,50,55,59,62,67,62,59]];
  const MEL=[74,0,0,71,0,0,69,71, 69,0,0,0,66,0,0,0, 67,0,0,71,0,0,74,76, 74,0,72,0,71,0,69,0, 71,0,0,74,0,0,79,0, 76,0,0,74,72,0,71,0, 69,0,0,71,0,0,66,0, 67,0,0,0,0,0,0,0];
  function hit(m,t,v,d){const f=440*2**((m-69)/12);[[1,v,d],[2,v*.28,d*.6],[3,v*.09,d*.4]].forEach(([k,a,dd])=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type='sine';o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+dd);o.connect(e);e.connect(g);o.start(t);o.stop(t+dd+.02)})}
  function tick(){while(nt<ctx.currentTime+.4){const b=(i>>3)%8,k=i%8;hit(CH[b][k],nt,k?.07:.12,k?1.9:3);const m=MEL[i%64];if(m&&(i%128)>=0)hit(m,nt+.012,.16,2.6);nt+=stp;i++}}
- return{play(){try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();g=ctx.createGain();g.gain.value=.5;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;g.connect(lp);lp.connect(ctx.destination)}ctx.resume();nt=ctx.currentTime+.1;clearInterval(timer);timer=setInterval(tick,100);on=true}catch(e){on=false}return on},
-  stop(){clearInterval(timer);if(ctx)ctx.suspend();on=false},get on(){return on}}})();
+  return{play(){const p=audio.play();if(p&&p.catch)p.catch(()=>{on=false});on=true;return on},
+   stop(){audio.pause();on=false},get on(){return on}}})();
 const mb=$('#music');
 mb.addEventListener('click',()=>{Music.on?Music.stop():Music.play();mb.classList.toggle('on',Music.on)});
 
