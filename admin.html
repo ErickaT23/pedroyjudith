@@ -194,7 +194,7 @@ details.acc>.body{padding:0 18px 16px}
 <div id="app" hidden>
 <div class="wrap">
  <div class="band"><div class="in2">
-  <div class="brand"><img src="img/logo-two-design.png" alt="Two Design" width="188" height="92"><span class="sep"></span><div><p class="kick">Admin del evento</p><h1 id="couple">Javier &amp; Judith</h1></div></div>
+  <div class="brand"><img src="img/logo-two-design.png" alt="Two Design" width="188" height="92"><span class="sep"></span><div><p class="kick">Admin del evento</p><h1 id="couple">Judith &amp; Javier</h1></div></div>
   <div class="meta"><span class="chipid" id="evId"></span><span class="live off" id="live"><i></i><span id="liveTxt">Conectando…</span></span><span class="saving" id="saving"></span></div>
  </div></div>
  <nav class="tabs" aria-label="Secciones del admin">
@@ -565,7 +565,7 @@ function buildEditor(){if(fieldsBuilt)return;if(!PV){$('#txBox').innerHTML='<p c
   `<div class="grid2">${fld('datos/iniciales/a',get(CONTENT,'datos/iniciales/a'),D.iniciales.a,{label:'Inicial 1 del medallón'})}${fld('datos/iniciales/b',get(CONTENT,'datos/iniciales/b'),D.iniciales.b,{label:'Inicial 2 del medallón'})}</div>`+
   `<div class="grid2">${fld('datos/fecha',get(CONTENT,'datos/fecha'),D.fecha,{label:'Fecha y hora de la boda (hora de Guatemala)',type:'datetime-local'})}${fld('datos/fechaLimite',get(CONTENT,'datos/fechaLimite'),D.fechaLimite,{label:'Fecha límite para confirmar',type:'date'})}</div>`+
   fld('datos/lugar',get(CONTENT,'datos/lugar'),D.lugar,{label:'Lugar (para “Agregar al calendario”)'})+
-  ((CAMPOS&&CAMPOS.DEF_DATOS&&CAMPOS.DEF_DATOS.album)?fld('datos/album',get(CONTENT,'datos/album'),D.album,{label:'Enlace del álbum digital (el QR bordado se actualiza solo)',type:'url'}):'')+
+  ((CAMPOS&&CAMPOS.DEF_DATOS&&CAMPOS.DEF_DATOS.album)?fld('datos/album',get(CONTENT,'datos/album'),D.album,{label:'Enlace del álbum digital (el QR se actualiza solo)',type:'url'}):'')+
   `<p class="help">La fecha mueve la cuenta regresiva y el calendario. Si la cambias, revisa también los textos que la mencionan (Inicio, Cuenta regresiva y Confirmación).</p>`;
  $('#bankBox').innerHTML=`<div class="grid2">${fld('datos/banco/banco',get(CONTENT,'datos/banco/banco'),D.banco.banco,{label:'Banco'})}${fld('datos/banco/tipo',get(CONTENT,'datos/banco/tipo'),D.banco.tipo,{label:'Tipo de cuenta'})}${fld('datos/banco/cuenta',get(CONTENT,'datos/banco/cuenta'),D.banco.cuenta,{label:'Número de cuenta'})}${fld('datos/banco/nombre',get(CONTENT,'datos/banco/nombre'),D.banco.nombre,{label:'A nombre de'})}</div>`;
  /* frases */
@@ -628,7 +628,7 @@ $('#featBox').addEventListener('change',async e=>{const k=e.target.dataset.feat;
 /* ---------- MENSAJES ---------- */
 function msgTpl(k){const m=AJ().mensajes||{};return m[k]||M.DEF[k]}
 function sampleVars(){const g=GUESTS.find(x=>x.activo!==false)||{id:1,nombre:'Familia Rodríguez Díaz',pases:4};const d={...(window.T2D_DEF||{}),...(CONTENT.datos||{})};
- return{nombre:g.nombre,pases:g.pases||1,link:linkOf(g.id),novios:d.novios||'Javier & Judith',fecha_limite:M.fechaLarga(d.fechaLimite||'2027-01-09')}}
+ return{nombre:g.nombre,pases:g.pases||1,link:linkOf(g.id),novios:d.novios||'Judith & Javier',fecha_limite:M.fechaLarga(d.fechaLimite||'2027-01-09')}}
 function renderSchedule(){const d={...(window.T2D_DEF||{}),...(CONTENT.datos||{})};const fl=d.fechaLimite||'2027-01-09';const t=new Date(fl+'T12:00:00-06:00').getTime();
  const f=ms=>{const x=new Date(ms);return x.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][x.getMonth()]};
  $('#schedule').innerHTML=`<span>Fecha límite: <b>${M.fechaLarga(fl)}</b></span><span>Recordatorio 1: <b>${f(t-14*864e5)}</b></span><span>Recordatorio 2: <b>${f(t-7*864e5)}</b></span>`}

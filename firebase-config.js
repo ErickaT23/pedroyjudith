@@ -23,7 +23,7 @@ const config = {
     claveHash: "c3692e934a90fb8ea80c594312f9fc32f550fd0dd8300dd9a759d480e40e6707"
   },
   pareja: {
-    nombres: "Javier & Judith",
+    nombres: "Judith & Javier",
     fecha: "23-01-2027",
     fechaVisible: "23.01.2027"
   }
