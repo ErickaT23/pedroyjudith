@@ -247,6 +247,28 @@ h2{margin:26px 0 10px;font:italic 600 26px/1.15 var(--serif);color:var(--walnut)
 .shx{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--field);font-size:20px;cursor:pointer;color:var(--walnut)}
 .sheet .line{padding:10px 0}
 .sheet select{width:100%;border:0;background:var(--field);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:6px}
+/* editar una invitación */
+.ed label.f{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 6px}
+.ed input{width:100%;min-width:0;border:0;background:var(--field);border-radius:12px;padding:11px 13px;font-size:16px;outline:none}
+.ed input:focus{box-shadow:0 0 0 2px rgba(184,145,63,.45)}
+.ed .pz{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.ed .pz p{margin:0;font-size:13px;font-weight:600;color:var(--ink)}
+.ed .pz p small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.ed .stp{display:flex;align-items:center;gap:12px}
+.ed .stp b{min-width:26px;text-align:center;font:600 22px/1 var(--sans);color:var(--ink)}
+.ed .step{width:40px;height:40px;font-size:21px}
+.ed .step:disabled{opacity:.35;cursor:default}
+.ed ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ed li{display:flex;align-items:center;gap:8px}
+.ed li .pp{padding:4px 9px 4px 5px;font-size:12px;white-space:nowrap}
+.ed .rm{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--no);font-size:22px;line-height:1;cursor:pointer}
+.ed .rm:disabled{opacity:.25;cursor:default}
+.ed .add{margin-top:10px}
+.ed .av{margin:14px 0 0;padding:10px 13px;border-radius:12px;background:#fdf3e4;color:#7d4b0c;font-size:13.5px;line-height:1.45}
+.ed .er{margin:12px 0 0;color:var(--no);font-size:14px;font-weight:500}
+.ed .end{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));display:flex;gap:8px;margin:18px -18px calc(-22px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.ed .end .btn{flex:1;justify-content:center;padding:12px 14px;font-size:15px}
+.ed .end .btn:disabled{opacity:.5}
 /* llegadas */
 .arr{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .arr .ok{color:var(--yes);font-weight:600;font-size:14px;text-align:right}
@@ -444,6 +466,7 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><button class="shx" id="shX" aria-label="Cerrar">×</button><div id="shB"></div></div></div>
+<div class="sheet-bg" id="edBg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edT"><button class="shx" id="edX" aria-label="Cerrar sin guardar">×</button><form class="ed" id="edF" novalidate></form></div></div>
 </div>
 
 <div class="lock" id="lock" hidden>
@@ -468,7 +491,7 @@ window.PANEL_ADMIN_HASH='97c1d35f2d6b42c0d564186db04fafa03a0b4873051b6afb63012cb
 window.PANEL_DEMO=/(^|[?&#])demo\b/.test(location.search+location.hash);
 </script>
 <script type="module">
-if(!window.PANEL_DEMO)import('./firebase-db.js').catch(e=>{console.warn('[Panel] Firebase no disponible',e);window.__dbFailed=true});
+if(!window.PANEL_DEMO)import('./firebase-db.js?v=5').catch(e=>{console.warn('[Panel] Firebase no disponible',e);window.__dbFailed=true});
 </script>
 <script>
 {
@@ -514,7 +537,7 @@ const VIEWS=['resumen','invitados','mensajes','mesas','banquete','llegadas'];
 const SIN=(window.T2D_MODELO&&T2D_MODELO.PANEL_SIN)||[];/* funciones que esta boda no usa */
 const on=k=>!SIN.includes(k)&&!(PANEL&&PANEL._ajustes&&PANEL._ajustes[k]===false);
 const allowed=v=>VIEWS.includes(v)&&(['resumen','invitados'].includes(v)||on(v));
-function show(v){if(!allowed(v))v='resumen';if(v!=='mesas'&&typeof closeSheet==='function'&&SHEET)closeSheet();
+function show(v){if(!allowed(v))v='resumen';if(v!=='mesas'&&typeof closeSheet==='function'&&SHEET)closeSheet();if(typeof closeEdit==='function'&&ED)closeEdit();
  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);if(v==='mesas')requestAnimationFrame(()=>typeof fitFloor==='function'&&fitFloor())}
@@ -570,6 +593,9 @@ const WTXT={si:n=>`${n} ${plural(n,'viene','vienen')}`,no:n=>`${n} no ${plural(n
 /* etiqueta de la invitación completa */
 function pillOf(r){const c=r.c;if(!c.no&&!c.pend)return['si',r.pases===1?'Viene':'Vienen todos'];if(!c.si&&!c.pend)return['no',r.pases===1?'No viene':'No vienen'];
  if(!c.si&&!c.no)return['pend','Sin responder'];return c.pend?['pend',`${plural(c.pend,'Falta','Faltan')} ${c.pend}`]:['si',`${plural(c.si,'Viene','Vienen')} ${c.si} de ${r.pases}`]}
+/* mismas personas que ve el invitado: los nombres y, si sobran pases, “Acompañante” */
+function peopleOf(mem,p){const m=mem.slice(0,p).map((x,i)=>({id:String(x.id||'m'+(i+1)),nombre:String(x.nombre)}));
+ if(m.length)for(let i=m.length+1,f=p-m.length;i<=p;i++)m.push({id:'x'+i,nombre:f>1?'Acompañante '+(i-(p-f)):'Acompañante',x:true});return m}
 function merge(){
  const byId=new Map();
  GUESTS.filter(g=>g.activo!==false).forEach(g=>byId.set(String(g.id),{id:String(g.id),nombre:g.nombre||'Invitado',pases:Math.max(1,Number(g.pases)||1),mem:Array.isArray(g.integrantes)?g.integrantes.filter(m=>m&&m.nombre):[],r:null}));
@@ -581,12 +607,11 @@ function merge(){
    st=(r.respuesta==='no'&&conf===0)?'no':(conf>0||r.respuesta==='si'?'si':'pend');
    if(st==='si'&&!conf)conf=x.pases}
   /* confirmación por persona: quién viene, quién no y quién falta */
-  let per=[],falta=0;
-  if(x.mem.length>1){const L=k=>(r&&Array.isArray(r[k])?r[k]:[]).filter(m=>m&&m.id!=null),Y=L('integrantesConfirmados'),N=L('integrantesDeclinados');
-   const ids=new Set(x.mem.map(m=>String(m.id))),own=[...Y,...N].some(m=>ids.has(String(m.id))||/^x\d+$/.test(m.id));
-   const all=[...x.mem];[...Y,...N].forEach(m=>{if(/^x\d+$/.test(m.id)&&!all.some(a=>String(a.id)===String(m.id)))all.push(m)});
-   per=all.map(m=>({n:m.nombre,s:!own?st:Y.some(y=>String(y.id)===String(m.id))?'si':N.some(y=>String(y.id)===String(m.id))?'no':'pend'}));
-   if(own){falta=Math.max(0,x.pases-Y.length-N.length);if(st==='no'&&falta)st='pend'}}
+  let per=[],falta=0;const all=peopleOf(x.mem,x.pases);
+  if(all.length>1){const L=k=>(r&&Array.isArray(r[k])?r[k]:[]).filter(m=>m&&m.id!=null).map(m=>String(m.id)),Y=L('integrantesConfirmados'),N=L('integrantesDeclinados');
+   const own=all.some(m=>Y.includes(m.id)||N.includes(m.id));
+   per=all.map(m=>({id:m.id,n:m.nombre,s:!own?st:Y.includes(m.id)?'si':N.includes(m.id)?'no':'pend'}));
+   if(own){conf=per.filter(p=>p.s==='si').length;falta=per.filter(p=>p.s==='pend').length;st=conf?'si':falta?'pend':'no'}}
   const ll=p.llegada&&typeof p.llegada==='object'?p.llegada:null;
   const row={...x,per,falta,declin:per.filter(p=>p.s==='no').length,st,conf};
   return{...row,c:cnt(row),at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
@@ -671,7 +696,7 @@ function paint(){
   return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh multi" aria-expanded="${openId===r.id}">${num(r)}<span class="who"><span class="hd"><b>${esc(r.nombre)}</b><span class="pill t-${pl[0]}">${pl[1]}</span></span>${who?`<span class="ppl">${who}</span>`:''}${sub.length?`${sub.map(t=>`<small class="also">${t}</small>`).join('')}`:''}</span>${CHEV}</button>
   <div class="det"><div><div class="box"><dl>${det.map(d=>`<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>
    <div class="ctl"${M&&G?'':' style="grid-template-columns:1fr"'}${M||G?'':' hidden'}>${G?`<label>Grupo<select data-k="grupo">${gopts}</select></label>`:''}${M?`<label>Mesa<input data-k="mesa" value="${esc(r.mesa)}" placeholder="Ej. 4" maxlength="20" enterkeyhint="done"></label>`:''}</div>
-   <div class="acts"><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar invitación</a>`:''}</div>
+   <div class="acts"><button class="btn dark" data-a="edit">Editar invitación</button><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar invitación</a>`:''}</div>
   </div></div></div></div>`}).join('')
   :`<p class="empty">${total?''+(query?'No encontramos a nadie con esa búsqueda.':filter==='si'?'Todavía nadie ha confirmado que viene.':filter==='no'?'Nadie ha dicho que no viene.':filter==='pend'?'¡Ya respondieron todos!':'No hay invitados con ese filtro.')+'':'Aún no hay invitados cargados en este evento.'}</p>`;
  $('#more').hidden=list.length<=shown;
@@ -807,6 +832,59 @@ $('#shB').addEventListener('click',async e=>{const b=e.target.closest('[data-sh]
  if(b.dataset.sh==='out'){const id=b.closest('[data-id]').dataset.id;if(await save(id,'mesa',null))toast('Quitado de la mesa')}
  if(b.dataset.sh==='del'){if(await savePlan(t.key,null)){toast('Mesa quitada');closeSheet()}}});
 
+/* ---------- editar una invitación: nombre, pases y personas ---------- */
+let ED=null;const MAXP=50;
+const edAns=x=>x.from&&x.s!=='pend'?chipP(x.s,x.s==='si'?'Viene':'No viene'):'';
+function openEdit(id){const r=merge().find(x=>x.id===id),g=GUESTS.find(x=>String(x.id)===id);if(!r||!g){toast('Esta invitación no se puede editar',true);return}
+ const all=peopleOf(r.mem,r.pases),by=new Map(r.per.map(p=>[p.id,p.s]));
+ const rows=(all.length?all:Array.from({length:r.pases},(_,i)=>({id:'x'+(i+1),nombre:'',x:true}))).map(m=>({from:m.id,named:!m.x,v:m.x?'':m.nombre,s:by.get(m.id)||r.st}));
+ ED={id,g,nombre:r.nombre,rows,orig:rows.map(x=>({...x})),whole:!r.per.length,st:r.st,busy:false};
+ paintEdit();$('#edBg').hidden=false;document.documentElement.style.overflow='hidden';$('#edBg .sheet').scrollTop=0}
+function closeEdit(){ED=null;$('#edBg').hidden=true;document.documentElement.style.overflow=''}
+function edNote(){const out=ED.orig.filter(o=>o.s!=='pend'&&!ED.rows.some(x=>x.from===o.from));
+ const t=[];if(!ED.whole&&out.length)t.push(`${out.map(o=>`<b>${esc(o.v||'Acompañante')}</b>`).join(', ')} ya había respondido. Si guardas, esa respuesta se borra.`);
+ const named=ED.rows.some(x=>x.v.trim()),blank=ED.rows.filter(x=>!x.v.trim()).length;
+ if(ED.whole&&ED.st!=='pend'&&!named&&ED.rows.length!==ED.orig.length)t.push('Esta invitación ya respondió completa. La respuesta valdrá para todos los pases que dejes.');
+ else if(ED.st!=='pend'&&ED.rows.some(x=>!x.from)&&(named||!ED.whole))t.push('Las personas nuevas quedan en “Faltan” y pueden responder con el mismo enlace.');
+ if(named&&blank)t.push(`${blank===1?'La persona sin nombre se verá':'Las personas sin nombre se verán'} como “Acompañante”.`);
+ $('#edN').innerHTML=t.join('<br>');$('#edN').hidden=!t.length}
+function paintEdit(){const n=ED.rows.length;
+ $('#edF').innerHTML=`<h3 id="edT">Editar invitación</h3><p class="sub">Invitación ${esc(ED.id)} · el enlace no cambia</p>
+ <label class="f" for="edName" style="margin-top:0">Nombre de la invitación</label><input id="edName" maxlength="120" autocomplete="off" value="${esc(ED.nombre)}">
+ <div class="pz"><p>Pases<small>Uno por persona</small></p><div class="stp"><button type="button" class="step" data-ed="less" aria-label="Quitar un pase"${n<2?' disabled':''}>−</button><b aria-live="polite">${n}</b><button type="button" class="step" data-ed="more" aria-label="Agregar un pase"${n>=MAXP?' disabled':''}>+</button></div></div>
+ <label class="f">Personas</label><ul>${ED.rows.map((x,i)=>`<li><input data-i="${i}" maxlength="80" autocomplete="off" aria-label="Nombre de la persona ${i+1}" placeholder="Persona ${i+1} (sin nombre)" value="${esc(x.v)}">${edAns(x)}<button type="button" class="rm" data-rm="${i}" aria-label="Quitar a ${esc(x.v||'la persona '+(i+1))}"${n<2?' disabled':''}>×</button></li>`).join('')}</ul>
+ <button type="button" class="btn add" data-ed="more"${n>=MAXP?' disabled':''}>+ Agregar persona</button>
+ <p class="av" id="edN" hidden></p><p class="er" id="edE" role="alert" hidden></p>
+ <div class="end"><button type="button" class="btn" data-ed="cancel">Cancelar</button><button class="btn dark" id="edS">Guardar</button></div>`;edNote()}
+$('#edF').addEventListener('input',e=>{if(!ED)return;if(e.target.id==='edName')ED.nombre=e.target.value;else if(e.target.dataset.i!=null){ED.rows[+e.target.dataset.i].v=e.target.value;edNote()}});
+$('#edF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ED||ED.busy)return;const a=b.dataset.ed;
+ if(a==='cancel'){closeEdit();return}
+ if(a==='more'){ED.rows.push({from:null,v:'',s:'pend'});paintEdit();const l=document.querySelectorAll('#edF li input');l[l.length-1].focus();return}
+ /* con − se quita primero a alguien sin nombre; a una persona con nombre se le quita con × */
+ if(a==='less'){let i=-1;ED.rows.forEach((x,k)=>{if(!x.v.trim())i=k});if(i<0){const er=$('#edE');er.textContent='Todos los pases tienen nombre. Toca la × de la persona que quieres quitar.';er.hidden=false;return}ED.rows.splice(i,1);paintEdit();return}
+ if(b.dataset.rm!=null){ED.rows.splice(+b.dataset.rm,1);paintEdit()}});
+$('#edF').addEventListener('submit',async e=>{e.preventDefault();if(!ED||ED.busy)return;const er=$('#edE'),bad=t=>{er.textContent=t;er.hidden=false;er.scrollIntoView({block:'nearest'})};er.hidden=true;
+ const clean=t=>String(t).replace(/[,;\n]+/g,' ').replace(/\s+/g,' ').trim(),nombre=String(ED.nombre).replace(/\s+/g,' ').trim();
+ if(!nombre){bad('Escribe el nombre de la invitación.');$('#edName').focus();return}
+ const named=ED.rows.filter(x=>clean(x.v)),blank=ED.rows.filter(x=>!clean(x.v)),pases=ED.rows.length;
+ const dup=named.find((x,i)=>named.findIndex(y=>norm(clean(y.v))===norm(clean(x.v)))!==i&&norm(clean(x.v))!=='esposa'&&!/^acompanante/.test(norm(clean(x.v))));
+ if(dup){bad(`“${clean(dup.v)}” está repetido.`);return}
+ /* quien ya tenía nombre conserva su id; a los nuevos se les da uno libre */
+ const used=new Set(ED.orig.filter(o=>o.named).map(o=>o.from));let k=1;const nid=()=>{while(used.has('m'+k))k++;used.add('m'+k);return'm'+k};
+ const wasNamed=new Set(ED.orig.filter(o=>o.named).map(o=>o.from));
+ const people=named.map(x=>({id:x.from&&wasNamed.has(x.from)?x.from:nid(),nombre:clean(x.v),from:x.from}));
+ const integrantes=people.map(p=>({id:p.id,nombre:p.nombre,pases:1}));
+ if(people.length)blank.forEach((x,i)=>people.push({id:'x'+(named.length+i+1),nombre:blank.length>1?'Acompañante '+(i+1):'Acompañante',from:x.from}));
+ const id=ED.id,g=ED.g,previos=ED.orig.map(o=>o.from),answered=RSVP.some(r=>String(r.id||r._key)===id);
+ ED.busy=true;const bt=$('#edS');bt.disabled=true;bt.textContent='Guardando…';
+ try{if(window.PANEL_DEMO||!DB){Object.assign(g,{nombre,pases,integrantes})}
+  else{await DB.updateInvitado(EVENT_ID,id,{nombre,pases,integrantes,ninos:Math.min(Number(g.ninos)||0,pases),activo:true});
+   if(answered)await DB.adjustConfirmation(EVENT_ID,id,{nombre,pases,personas:people,previos})}
+  closeEdit();toast('Invitación guardada');render()}
+ catch(x){console.warn('[Panel] editar',x);ED.busy=false;bt.disabled=false;bt.textContent='Guardar';bad('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.')}});
+$('#edX').addEventListener('click',closeEdit);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ED&&!ED.busy)closeEdit()});
+
 /* ---------- mensajes ---------- */
 let mtype='invitacion',mstate='por',mq='';
 function setMType(k){mtype=k;mstate='por';$$m('.mtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.mt===k));$$m('.chip[data-ms]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms==='por'));render()}
@@ -855,6 +933,7 @@ function setFilter(f){filter=f;shown=50;document.querySelectorAll('.ftab[data-f]
 $('#list').addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]');
  if(a){const id=a.closest('.row').dataset.id,r=merge().find(x=>x.id===id);if(!r)return;
+  if(a.dataset.a==='edit'){openEdit(id);return}
   if(a.dataset.a==='copy'){toast(await copy(inviteLink(id))?'Link copiado':'No se pudo copiar',false)}
   return}
  const b=e.target.closest('.rh');if(!b)return;const id=b.parentElement.dataset.id;

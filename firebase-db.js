@@ -1012,6 +1012,51 @@ async function updateInvitado(arg1, arg2, arg3) {
   return invitadoRecord;
 }
 
+/* El panel de los novios edita una invitación: ajusta la respuesta que ya existía.
+   personas: [{id, nombre, from}] en el orden final; from = id que tenía antes (null si es nueva). */
+async function adjustConfirmation(eventId, guestId, cambio) {
+  const id = String(guestId || "").trim();
+  if (!id) throw new Error("INVITADO_ID_REQUERIDO");
+  const personas = (cambio && cambio.personas) || [];
+  const previos = (cambio && cambio.previos) || [];
+  const pases = Math.max(1, Number(cambio && cambio.pases) || 1);
+  const nombre = sanitizeText(cambio && cambio.nombre);
+
+  return runTransaction(getEventRsvpRef(eventId, id), function (current) {
+    if (!current || !current.confirmado) return current;
+    const yes = normalizeConfirmedMembers(current.integrantesConfirmados);
+    const no = normalizeConfirmedMembers(current.integrantesDeclinados);
+    const has = function (list, key) { return list.some(function (m) { return m.id === key; }); };
+    const porPersona = previos.some(function (key) { return has(yes, key) || has(no, key); });
+    const base = { ...current, nombre, pasesAsignados: pases };
+    const todos = function (respuesta, cantidad) {
+      const me = [{ id, nombre, pasesAsignados: Math.max(1, cantidad) }];
+      return { ...base, respuesta, cantidadConfirmada: respuesta === "si" ? cantidad : 0,
+        integrantesConfirmados: respuesta === "si" ? me : [], integrantesDeclinados: respuesta === "si" ? [] : me };
+    };
+
+    /* respondió la invitación completa y sigue sin nombres: la respuesta vale para todos sus pases */
+    if (!porPersona && personas.length < 2) return todos(current.respuesta === "no" ? "no" : "si", pases);
+
+    const si = [];
+    const nope = [];
+    let cupo = Math.max(1, Number(current.cantidadConfirmada) || pases);
+    personas.forEach(function (p) {
+      if (!p.from) return;
+      const rec = { id: p.id, nombre: p.nombre, pasesAsignados: 1 };
+      if (porPersona) {
+        if (has(yes, p.from)) si.push(rec);
+        else if (has(no, p.from)) nope.push(rec);
+      } else if (current.respuesta === "no") nope.push(rec);
+      else if (cupo > 0) { si.push(rec); cupo--; }
+    });
+    if (!si.length && !nope.length) return null;
+    if (personas.length < 2) return todos(si.length ? "si" : "no", si.length ? pases : 0);
+    return { ...base, respuesta: si.length ? "si" : "no", cantidadConfirmada: si.length,
+      integrantesConfirmados: si, integrantesDeclinados: nope };
+  }, { applyLocally: false });
+}
+
 async function deleteInvitado(arg1, arg2) {
   const eventId = arg1;
   const guestId = String(arg2 || "").trim();
@@ -1686,6 +1731,7 @@ window.RSVPDatabase = {
   getInvitadoById,
   createInvitado,
   updateInvitado,
+  adjustConfirmation,
   deleteInvitado,
   resetEventGuestsAndRsvp,
   migrateLocalGuestsToFirebase,
@@ -1732,6 +1778,7 @@ export {
   getInvitadoById,
   createInvitado,
   updateInvitado,
+  adjustConfirmation,
   deleteInvitado,
   resetEventGuestsAndRsvp,
   migrateLocalGuestsToFirebase,
