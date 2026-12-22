@@ -123,6 +123,7 @@ h2{margin:26px 0 10px;font:italic 600 26px/1.15 var(--serif);color:var(--walnut)
 .rh{width:100%;display:flex;align-items:center;gap:12px;padding:13px 18px;background:none;border:0;text-align:left;cursor:pointer}
 .rh:hover{background:#fdfaf6}
 .who{flex:1;min-width:0}
+.num{flex:0 0 auto;min-width:30px;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .who b{display:block;font-weight:500;color:var(--ink);font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
 .who small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:1px}
 .who small .al{color:var(--pend)}
@@ -517,6 +518,10 @@ const CHEV='<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentCol
 /* ---------- datos ---------- */
 let GUESTS=[],RSVP=[],PANEL={},WISHES=[],DB=null;
 let filter='todos',gfilter='',query='',shown=50,openId=null,afilter='por',aquery='',wishAll=false,started=false,pending=false;
+/* Todas las listas van en el orden del id de la invitación (?id=1, 2, 3…) */
+const byNum=(a,b)=>String(a.id).localeCompare(String(b.id),'es',{numeric:true});
+const hit=(r,q,t)=>!q||(/^#?\d+$/.test(q)?String(r.id)===q.replace('#',''):norm(t).includes(q));
+const num=r=>`<i class="num">${esc(r.id)}</i>`;
 function merge(){
  const byId=new Map();
  GUESTS.filter(g=>g.activo!==false).forEach(g=>byId.set(String(g.id),{id:String(g.id),nombre:g.nombre||'Invitado',pases:Math.max(1,Number(g.pases)||1),mem:Array.isArray(g.integrantes)?g.integrantes.filter(m=>m&&m.nombre):[],r:null}));
@@ -537,7 +542,7 @@ function merge(){
   const ll=p.llegada&&typeof p.llegada==='object'?p.llegada:null;
   return{...x,per,falta,declin:per.filter(p=>p.s==='no').length,st,conf,at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
    grupo:p.grupo||'',mesa:p.mesa!=null?String(p.mesa):'',llegaron:ll?Math.max(0,Number(ll.personas)||0):0,llegoAt:ll?Number(ll.at)||0:0,marks:{enviada:p.enviada||0,r1:p.r1||0,r2:p.r2||0}}
- }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}
+ }).sort(byNum)}
 
 async function save(id,field,value){
  if(window.PANEL_DEMO||!DB){const p=PANEL[id]={...(PANEL[id]||{})};if(value==null||value==='')delete p[field];else p[field]=value;render();return true}
@@ -600,8 +605,7 @@ function paint(){
  $('#gFilter').hidden=!G;if(!G)gfilter='';
  $('#gFilter').innerHTML=`<option value="">Todos los grupos</option>`+[...GROUPS,...used.filter(g=>!GROUPS.includes(g))].map(g=>`<option${g===gfilter?' selected':''}>${esc(g)}</option>`).join('')+`<option value="__none"${gfilter==='__none'?' selected':''}>Sin grupo</option>`;
  const q=norm(query);
- const list=rows.filter(r=>(filter==='todos'||r.st===filter)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&(!q||norm(r.nombre+' '+r.per.map(p=>p.n).join(' ')).includes(q)));
- if(filter==='si'||filter==='no')list.sort((a,b)=>b.at-a.at);
+ const list=rows.filter(r=>(filter==='todos'||r.st===filter)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&hit(r,q,r.nombre+' '+r.per.map(p=>p.n).join(' ')));
  window.__visible=list;
  $('#copyAllTxt').textContent=`Copiar ${list.length} ${plural(list.length,'link','links')}`;$('#copyAll').disabled=!list.length;
  $('#list').innerHTML=list.length?list.slice(0,shown).map(r=>{
@@ -611,7 +615,7 @@ function paint(){
   r.per.forEach(p=>det.push([p.n,p.s==='si'?'✓ Asistirá':p.s==='no'?'✕ No asistirá':'Sin responder']));
   if(r.alergias)det.push(['Alergias',r.alergias]);if(r.mensaje)det.push(['Mensaje',r.mensaje]);
   const gopts=['',...GROUPS,...(r.grupo&&!GROUPS.includes(r.grupo)?[r.grupo]:[])].map(g=>`<option value="${esc(g)}"${g===r.grupo?' selected':''}>${g?esc(g):'Sin grupo'}</option>`).join('');
-  return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh" aria-expanded="${openId===r.id}"><span class="who"><b>${esc(r.nombre)}</b><small>${sub.join(' · ')}</small></span><span class="st ${r.st}">${stTxt(r)}</span>${CHEV}</button>
+  return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh" aria-expanded="${openId===r.id}">${num(r)}<span class="who"><b>${esc(r.nombre)}</b><small>${sub.join(' · ')}</small></span><span class="st ${r.st}">${stTxt(r)}</span>${CHEV}</button>
   <div class="det"><div><div class="box"><dl>${det.map(d=>`<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>
    <div class="ctl"${M&&G?'':' style="grid-template-columns:1fr"'}${M||G?'':' hidden'}>${G?`<label>Grupo<select data-k="grupo">${gopts}</select></label>`:''}${M?`<label>Mesa<input data-k="mesa" value="${esc(r.mesa)}" placeholder="Ej. 4" maxlength="20" enterkeyhint="done"></label>`:''}</div>
    <div class="acts"><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar mensaje</a>`:''}</div>
@@ -640,8 +644,8 @@ function paint(){
  const ya=si.filter(r=>r.llegaron>0),por=si.filter(r=>!r.llegaron);
  $('#caPor').textContent=por.length;$('#caYa').textContent=ya.length;
  const aq=norm(aquery);
- const al=(afilter==='ya'?ya.sort((a,b)=>b.llegoAt-a.llegoAt):por).filter(r=>!aq||norm(r.nombre).includes(aq));
- $('#arrList').innerHTML=al.length?al.map(r=>`<div class="line" data-id="${esc(r.id)}"><p>${esc(r.nombre)}<small>${r.conf} ${plural(r.conf,'persona confirmada','personas confirmadas')}${M&&r.mesa?' · '+esc(tableName(r.mesa)):''}</small></p>${r.llegaron?`<span class="arr"><button class="step" data-ar="-" aria-label="Una persona menos">−</button><span class="ok">${r.llegaron} de ${r.conf}<small>${fmtTime(r.llegoAt)}</small></span><button class="step" data-ar="+" aria-label="Una persona más">+</button></span>`:`<button class="btn dark" data-ar="in">Llegaron</button>`}</div>${r.llegaron?`<div style="text-align:right;padding:0 18px 8px;margin-top:-6px"><button class="lnk" data-ar="undo" data-id="${esc(r.id)}">Deshacer</button></div>`:''}`).join(''):`<p class="empty">${afilter==='ya'?'Todavía no ha llegado nadie.':si.length?'¡Ya llegaron todos los confirmados!':'Aún no hay invitados confirmados.'}</p>`;
+ const al=(afilter==='ya'?ya:por).filter(r=>hit(r,aq,r.nombre));
+ $('#arrList').innerHTML=al.length?al.map(r=>`<div class="line" data-id="${esc(r.id)}">${num(r)}<p>${esc(r.nombre)}<small>${r.conf} ${plural(r.conf,'persona confirmada','personas confirmadas')}${M&&r.mesa?' · '+esc(tableName(r.mesa)):''}</small></p>${r.llegaron?`<span class="arr"><button class="step" data-ar="-" aria-label="Una persona menos">−</button><span class="ok">${r.llegaron} de ${r.conf}<small>${fmtTime(r.llegoAt)}</small></span><button class="step" data-ar="+" aria-label="Una persona más">+</button></span>`:`<button class="btn dark" data-ar="in">Llegaron</button>`}</div>${r.llegaron?`<div style="text-align:right;padding:0 18px 8px;margin-top:-6px"><button class="lnk" data-ar="undo" data-id="${esc(r.id)}">Deshacer</button></div>`:''}`).join(''):`<p class="empty">${afilter==='ya'?'Todavía no ha llegado nadie.':si.length?'¡Ya llegaron todos los confirmados!':'Aún no hay invitados confirmados.'}</p>`;
 }
 
 /* ---------- plano de mesas (3D) ---------- */
@@ -736,7 +740,7 @@ function openTable(key,refresh){const t=TABLES.find(x=>x.key===key);if(!t){close
  const c=t.rows.reduce((a,r)=>a+(r.st==='si'?r.conf:0),0),pp=used-c;
  const free=merge().filter(r=>r.st!=='no'&&!r.mesa);
  $('#shB').innerHTML=`<h3 id="shT">${esc(tableName(t.name))}</h3><p class="sub">${used} de ${seats} sillas${c?` · ${c} ${plural(c,'confirmada','confirmadas')}`:''}${pp?` · ${pp} por confirmar`:''}${used>seats?' · <b style="color:var(--no)">más personas que sillas</b>':''}</p>
-  ${t.rows.length?t.rows.map(r=>`<div class="line" data-id="${esc(r.id)}"><p>${esc(r.nombre)}<small><span class="st ${r.st}">${stTxt(r)}</span> · ${r.st==='si'?r.conf:r.pases} ${plural(r.st==='si'?r.conf:r.pases,'persona','personas')}${r.alergias?' · '+esc(r.alergias):''}</small></p><button class="btn" data-sh="out">Quitar</button></div>`).join(''):'<p class="empty" style="padding:10px 0">Esta mesa aún no tiene invitados.</p>'}
+  ${t.rows.length?t.rows.map(r=>`<div class="line" data-id="${esc(r.id)}">${num(r)}<p>${esc(r.nombre)}<small><span class="st ${r.st}">${stTxt(r)}</span> · ${r.st==='si'?r.conf:r.pases} ${plural(r.st==='si'?r.conf:r.pases,'persona','personas')}${r.alergias?' · '+esc(r.alergias):''}</small></p><button class="btn" data-sh="out">Quitar</button></div>`).join(''):'<p class="empty" style="padding:10px 0">Esta mesa aún no tiene invitados.</p>'}
   <label style="display:block;margin-top:12px;font-size:13px;color:var(--mute)">Sentar a una invitación sin mesa<select id="shAdd"><option value="">${free.length?'Elige una invitación…':'Todas las invitaciones ya tienen mesa'}</option>${free.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} · ${r.st==='si'?r.conf:r.pases} ${plural(r.st==='si'?r.conf:r.pases,'persona','personas')}${r.st==='pend'?' (sin responder)':''}</option>`).join('')}</select></label>
   ${!t.rows.length?`<div style="margin-top:14px"><button class="btn" data-sh="del" style="color:var(--no)">Quitar esta mesa del plano</button></div>`:''}`;
  if(!refresh){$('#sheetBg').hidden=false;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('sel',x.dataset.t===key))}}
@@ -777,9 +781,9 @@ function paintMsgs(rows){
  const sample=pool(mtype)[0]||rows[0];$('#mPrev').textContent=sample?msgFor(mtype,sample):'Aún no hay invitados.';
  const f=MTYPES[mtype],P=pool(mtype),ya=P.filter(r=>r.marks[f]),por=P.filter(r=>!r.marks[f]);
  $('#cmPor').textContent=por.length;$('#cmYa').textContent=ya.length;
- const q=norm(mq);const list=(mstate==='ya'?ya.sort((a,b)=>Number(b.marks[f])-Number(a.marks[f])):por).filter(r=>!q||norm(r.nombre).includes(q));
+ const q=norm(mq);const list=(mstate==='ya'?ya:por).filter(r=>hit(r,q,r.nombre));
  $('#mList').innerHTML=list.length?list.map(r=>{const m=r.marks[f];
-  return `<div class="line" data-id="${esc(r.id)}"><p>${esc(r.nombre)}<small>${r.pases} ${plural(r.pases,'pase','pases')}${mtype!=='invitacion'&&r.marks.enviada?' · invitación enviada':''}</small></p>${m?`<span class="sent">Enviado ✓<small>${typeof m==='number'?fmtShort(m):''} · <button class="lnk" data-mm="undo">desmarcar</button></small></span>`:''}<button class="btn${m?'':' dark'}" data-mm="copy">${ICON.copy}${m?'Copiar otra vez':'Copiar'}</button><a class="ibtn" data-mm="wa" href="${esc(waUrl(msgFor(mtype,r)))}" target="_blank" rel="noopener" aria-label="Enviar por WhatsApp a ${esc(r.nombre)}">${ICON.wa}</a></div>`}).join('')
+  return `<div class="line" data-id="${esc(r.id)}">${num(r)}<p>${esc(r.nombre)}<small>${r.pases} ${plural(r.pases,'pase','pases')}${mtype!=='invitacion'&&r.marks.enviada?' · invitación enviada':''}</small></p>${m?`<span class="sent">Enviado ✓<small>${typeof m==='number'?fmtShort(m):''} · <button class="lnk" data-mm="undo">desmarcar</button></small></span>`:''}<button class="btn${m?'':' dark'}" data-mm="copy">${ICON.copy}${m?'Copiar otra vez':'Copiar'}</button><a class="ibtn" data-mm="wa" href="${esc(waUrl(msgFor(mtype,r)))}" target="_blank" rel="noopener" aria-label="Enviar por WhatsApp a ${esc(r.nombre)}">${ICON.wa}</a></div>`}).join('')
   :`<p class="empty">${mstate==='ya'?'Todavía no has enviado este mensaje.':mtype==='invitacion'?(rows.length?'¡Ya enviaste todas las invitaciones!':'Aún no hay invitados.'):(pend.length?'Ya enviaste este recordatorio a todos los que faltan por responder.':'¡Todos respondieron! No hace falta recordar.')}</p>`}
 $('#mList').addEventListener('click',async e=>{const b=e.target.closest('[data-mm]');if(!b)return;const id=b.closest('[data-id]').dataset.id,r=merge().find(x=>x.id===id);if(!r)return;const f=MTYPES[mtype];
  if(b.dataset.mm==='copy'){const okc=await copy(msgFor(mtype,r));toast(okc?'Mensaje copiado. Pégalo en el chat.':'No se pudo copiar',!okc);if(okc&&!r.marks[f])save(id,f,Date.now())}
