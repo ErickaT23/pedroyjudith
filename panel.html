@@ -87,6 +87,38 @@ h2{margin:26px 0 10px;font:italic 600 26px/1.15 var(--serif);color:var(--walnut)
 .stat b{display:block;font:600 24px/1.1 var(--sans);color:var(--ink);letter-spacing:-.01em}
 .stat b small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
 .stat span{display:block;margin-top:4px;font-size:12.5px;color:var(--mute);line-height:1.3}
+/* quién viene, quién no y quién falta: mismo color e ícono en todo el panel */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:0;border-radius:16px;padding:14px 8px 12px;text-align:center;cursor:pointer;display:block;min-width:0}
+.tile .ic{margin:0 auto 8px;width:26px;height:26px}
+.tile .ic svg{width:14px;height:14px}
+.tile b{display:block;font:600 clamp(30px,8.6vw,40px)/1 var(--sans);letter-spacing:-.02em}
+.tile span{display:block;margin-top:6px;font-size:13.5px;font-weight:600;line-height:1.2}
+.tile small{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
+.ic{display:grid;place-items:center;border-radius:50%;color:#fff;flex:0 0 auto}
+.t-si{background:#edf3ea;color:#46633e}.t-no{background:#faecf0;color:#a02f52}.t-pend{background:#fdf3e4;color:#93590f}
+.t-si .ic{background:var(--yes)}.t-no .ic{background:var(--no)}.t-pend .ic{background:#d08a37}
+.ftabs{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:6px;margin:12px -18px 0;padding:8px 18px;background:rgba(251,247,242,.96)}
+.ftab{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 2px 9px;text-align:center;cursor:pointer;min-width:0;color:var(--ink)}
+.ftab b{display:block;font:600 21px/1.1 var(--sans)}
+.ftab span{display:block;margin-top:3px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ftab.t-si,.ftab.t-no,.ftab.t-pend{border-color:transparent}
+.ftab.t-si{background:#edf3ea;color:#46633e}.ftab.t-no{background:#faecf0;color:#a02f52}.ftab.t-pend{background:#fdf3e4;color:#93590f}
+.ftab[aria-pressed=true]{background:var(--walnut);border-color:var(--walnut);color:#fff}
+.ftab.t-si[aria-pressed=true]{background:#4f6d46;border-color:#4f6d46}.ftab.t-no[aria-pressed=true]{background:var(--no);border-color:var(--no)}.ftab.t-pend[aria-pressed=true]{background:#9a5f14;border-color:#9a5f14}
+.tile:focus-visible,.ftab:focus-visible{outline:3px solid rgba(184,145,63,.55);outline-offset:2px}
+.ppl{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pp{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 9px 3px 4px;font-size:13px;font-weight:500;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.pp .ic{width:16px;height:16px}.pp .ic svg{width:9px;height:9px}
+.who .also{margin-top:5px}
+.pill{flex:0 0 auto;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.rh.multi{align-items:flex-start}.rh.multi .chev{margin-top:7px}.rh.multi .idn{margin-top:3px}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 8px}
+.hd b{flex:1 1 130px}
+.last{display:flex;gap:12px;padding:13px 18px;border-top:1px solid var(--line);width:100%;background:none;border-width:1px 0 0;text-align:left;cursor:pointer}
+.last:first-child{border-top:0}
+.last p{margin:0;flex:1;min-width:0;color:var(--ink);font-weight:500;line-height:1.35}
+.last time{flex:0 0 auto;font-size:12.5px;color:var(--mute);margin-top:2px}
 /* listas genéricas */
 .rows{overflow:hidden}
 .line{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line)}
@@ -123,7 +155,7 @@ h2{margin:26px 0 10px;font:italic 600 26px/1.15 var(--serif);color:var(--walnut)
 .rh{width:100%;display:flex;align-items:center;gap:12px;padding:13px 18px;background:none;border:0;text-align:left;cursor:pointer}
 .rh:hover{background:#fdfaf6}
 .who{flex:1;min-width:0}
-.num{flex:0 0 auto;min-width:30px;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.idn{flex:0 0 auto;min-width:26px;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .who b{display:block;font-weight:500;color:var(--ink);font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
 .who small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:1px}
 .who small .al{color:var(--pend)}
@@ -280,11 +312,11 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
  <!-- RESUMEN -->
  <section class="view" id="v-resumen" aria-label="Resumen">
   <div class="card hero">
-   <p class="kicker">Confirmaciones · personas</p>
-   <div class="trio">
-    <div class="num y"><b id="nY">0</b><span><i></i>Vienen</span></div>
-    <div class="num p"><b id="nP">0</b><span><i></i>Sin responder</span></div>
-    <div class="num n"><b id="nN">0</b><span><i></i>No pueden</span></div>
+   <p class="kicker">¿Quiénes nos acompañan? · personas</p>
+   <div class="tiles" id="tiles">
+    <button class="tile t-si" data-go="si"><i class="ic" data-ic="si"></i><b id="nY">0</b><span>Sí vienen</span><small>Ver quiénes</small></button>
+    <button class="tile t-no" data-go="no"><i class="ic" data-ic="no"></i><b id="nN">0</b><span>No vienen</span><small>Ver quiénes</small></button>
+    <button class="tile t-pend" data-go="pend"><i class="ic" data-ic="pend"></i><b id="nP">0</b><span>Faltan</span><small>Ver quiénes</small></button>
    </div>
    <div class="bar" aria-hidden="true"><span class="y" id="bY" style="width:0"></span><span class="n" id="bN" style="width:0"></span><span class="p" id="bP" style="width:0"></span></div>
    <p class="note" id="heroNote"></p>
@@ -294,6 +326,8 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
    <div class="card stat"><b id="sDays">0</b><span id="sDaysTxt">días para confirmar</span></div>
    <div class="card stat"><b id="sWed">0</b><span>días para la boda</span></div>
   </div>
+  <div id="lastWrap" hidden><h2>Últimas respuestas</h2>
+  <div class="card rows" id="lasts"></div></div>
   <h2>Requiere atención</h2>
   <div class="card rows" id="attn"></div>
   <div id="grpWrap"><h2>Por grupo</h2>
@@ -306,14 +340,14 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
  <!-- INVITADOS -->
  <section class="view" id="v-invitados" aria-label="Invitados" hidden>
   <h2>Invitados</h2>
-  <p class="lead" id="leadInv"></p>
-  <input class="search" id="q" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" autocomplete="off">
-  <div class="chips" role="group" aria-label="Filtrar por respuesta">
-   <button class="chip" data-f="todos" aria-pressed="true">Todos<em id="cTodos">0</em></button>
-   <button class="chip" data-f="si" aria-pressed="false">Vienen<em id="cSi">0</em></button>
-   <button class="chip" data-f="pend" aria-pressed="false">Sin responder<em id="cPend">0</em></button>
-   <button class="chip" data-f="no" aria-pressed="false">No pueden<em id="cNo">0</em></button>
+  <input class="search" id="q" type="search" placeholder="Buscar por nombre o número" aria-label="Buscar invitado por nombre o número" autocomplete="off">
+  <div class="ftabs" role="group" aria-label="Filtrar por respuesta">
+   <button class="ftab" data-f="todos" aria-pressed="true"><b id="cTodos">0</b><span>Todos</span></button>
+   <button class="ftab t-si" data-f="si" aria-pressed="false"><b id="cSi">0</b><span>Sí vienen</span></button>
+   <button class="ftab t-no" data-f="no" aria-pressed="false"><b id="cNo">0</b><span>No vienen</span></button>
+   <button class="ftab t-pend" data-f="pend" aria-pressed="false"><b id="cPend">0</b><span>Faltan</span></button>
   </div>
+  <p class="lead" id="leadInv" style="margin:8px 0 12px" aria-live="polite"></p>
   <div class="bar2">
    <select class="sel" id="gFilter" aria-label="Filtrar por grupo"></select>
    <button class="btn" id="copyAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span id="copyAllTxt">Copiar links</span></button>
@@ -323,8 +357,8 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
  </section>
 
  <!-- MENSAJES -->
- <section class="view" id="v-mensajes" aria-label="Mensajes" hidden>
-  <h2>Mensajes</h2>
+ <section class="view" id="v-mensajes" aria-label="Invitación" hidden>
+  <h2>Invitación</h2>
   <p class="lead">Elige el mensaje y envíalo a cada invitado: cópialo y pégalo en su chat, o ábrelo directo en WhatsApp. Lo marcamos como enviado al copiarlo o abrirlo.</p>
   <div class="mtabs" role="tablist" aria-label="Tipo de mensaje">
    <button class="mtab" role="tab" data-mt="invitacion" aria-selected="true"><b>Invitación</b><small id="mtI"></small></button>
@@ -402,7 +436,7 @@ nav.tabs a[aria-current=page]{color:var(--walnut);background:#f1e6da}
  <div>
   <a href="#resumen" data-v="resumen" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Resumen</a>
   <a href="#invitados" data-v="invitados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.6c2.6-.3 4.6 1.3 5 4.4"/></svg>Invitados</a>
-  <a href="#mensajes" data-v="mensajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>Mensajes</a>
+  <a href="#mensajes" data-v="mensajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>Invitación</a>
   <a href="#mesas" data-v="mesas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="3.6" r="1.4"/><circle cx="12" cy="20.4" r="1.4"/><circle cx="3.6" cy="12" r="1.4"/><circle cx="20.4" cy="12" r="1.4"/><circle cx="6" cy="6" r="1.4"/><circle cx="18" cy="18" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="18" r="1.4"/></svg>Mesas</a>
   <a href="#banquete" data-v="banquete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="6.5"/><circle cx="12" cy="13" r="3.6"/><path d="M3 4v6.5M5 4v4a2 2 0 0 1-2 2M3 10.5V20M21 4c-1.6 1.2-2 3-2 5.5V13h2v7"/></svg>Banquete</a>
   <a href="#llegadas" data-v="llegadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></svg>Llegadas</a>
@@ -501,7 +535,7 @@ const waUrl=t=>'https://wa.me/?text='+encodeURIComponent(t);
 const fmtDate=t=>t?new Date(t).toLocaleDateString('es-GT',{day:'numeric',month:'long'}):'—';
 const fmtTime=t=>t?new Date(t).toLocaleTimeString('es-GT',{hour:'numeric',minute:'2-digit'}):'';
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<60)return m<=1?'hace un momento':`hace ${m} min`;const h=Math.round(m/60);if(h<24)return `hace ${h} ${plural(h,'hora','horas')}`;const d=Math.round(h/24);return d<7?`hace ${d} ${plural(d,'día','días')}`:fmtDate(t)};
-const stTxt=r=>r.st==='si'?(r.conf==1?'Viene':'Vienen'):r.st==='no'?(r.pases==1?'No puede':'No pueden'):'Sin responder';
+const stTxt=r=>r.st==='si'?(r.conf==1?'Viene':'Vienen'):r.st==='no'?(r.pases==1?'No viene':'No vienen'):'Sin responder';
 const days=d=>Math.ceil((d-Date.now())/864e5);
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tableSort=(a,b)=>a.localeCompare(b,'es',{numeric:true});
@@ -521,7 +555,21 @@ let filter='todos',gfilter='',query='',shown=50,openId=null,afilter='por',aquery
 /* Todas las listas van en el orden del id de la invitación (?id=1, 2, 3…) */
 const byNum=(a,b)=>String(a.id).localeCompare(String(b.id),'es',{numeric:true});
 const hit=(r,q,t)=>!q||(/^#?\d+$/.test(q)?String(r.id)===q.replace('#',''):norm(t).includes(q));
-const num=r=>`<i class="num">${esc(r.id)}</i>`;
+const num=r=>`<i class="idn">${esc(r.id)}</i>`;
+const TIC={si:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.2 6.4 2.6 2.6 5-5.6"/></svg>',no:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m3 3 6 6M9 3 3 9"/></svg>',pend:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2.2 6h.01M6 6h.01M9.8 6h.01"/></svg>'};
+const KS=['si','no','pend'];
+/* cuántas personas de la invitación vienen, no vienen o faltan (siempre suman sus pases) */
+function cnt(r){const si=r.st==='si'?Math.min(r.conf,r.pases):0,pend=r.st==='pend'?Math.max(0,r.pases-r.declin):r.st==='si'?Math.min(r.falta,r.pases-si):0;return{si,pend,no:Math.max(0,r.pases-si-pend)}}
+const chipP=(k,t)=>`<span class="pp t-${k}"><i class="ic">${TIC[k]}</i>${esc(t)}</span>`;
+/* nombres de un grupo de respuesta; si faltan nombres se dice cuántas personas son */
+function chips(r,k){const n=r.c[k];if(!n)return'';const one=!r.per.length&&r.mem.length===1&&!norm(r.nombre).includes(norm(r.mem[0].nombre))?[r.mem[0].nombre]:[];
+ const names=(r.per.length?r.per.filter(p=>p.s===k).map(p=>p.n):one).slice(0,n),x=n-names.length;
+ if(!names.length)return r.pases===1?'':chipP(k,`${n} ${plural(n,'persona','personas')}`);
+ return names.map(t=>chipP(k,t)).join('')+(x>0?chipP(k,`${x} más`):'')}
+const WTXT={si:n=>`${n} ${plural(n,'viene','vienen')}`,no:n=>`${n} no ${plural(n,'viene','vienen')}`,pend:n=>`${plural(n,'falta','faltan')} ${n}`};
+/* etiqueta de la invitación completa */
+function pillOf(r){const c=r.c;if(!c.no&&!c.pend)return['si',r.pases===1?'Viene':'Vienen todos'];if(!c.si&&!c.pend)return['no',r.pases===1?'No viene':'No vienen'];
+ if(!c.si&&!c.no)return['pend','Sin responder'];return c.pend?['pend',`${plural(c.pend,'Falta','Faltan')} ${c.pend}`]:['si',`${plural(c.si,'Viene','Vienen')} ${c.si} de ${r.pases}`]}
 function merge(){
  const byId=new Map();
  GUESTS.filter(g=>g.activo!==false).forEach(g=>byId.set(String(g.id),{id:String(g.id),nombre:g.nombre||'Invitado',pases:Math.max(1,Number(g.pases)||1),mem:Array.isArray(g.integrantes)?g.integrantes.filter(m=>m&&m.nombre):[],r:null}));
@@ -540,7 +588,8 @@ function merge(){
    per=all.map(m=>({n:m.nombre,s:!own?st:Y.some(y=>String(y.id)===String(m.id))?'si':N.some(y=>String(y.id)===String(m.id))?'no':'pend'}));
    if(own){falta=Math.max(0,x.pases-Y.length-N.length);if(st==='no'&&falta)st='pend'}}
   const ll=p.llegada&&typeof p.llegada==='object'?p.llegada:null;
-  return{...x,per,falta,declin:per.filter(p=>p.s==='no').length,st,conf,at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
+  const row={...x,per,falta,declin:per.filter(p=>p.s==='no').length,st,conf};
+  return{...row,c:cnt(row),at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
    grupo:p.grupo||'',mesa:p.mesa!=null?String(p.mesa):'',llegaron:ll?Math.max(0,Number(ll.personas)||0):0,llegoAt:ll?Number(ll.at)||0:0,marks:{enviada:p.enviada||0,r1:p.r1||0,r2:p.r2||0}}
  }).sort(byNum)}
 
@@ -565,8 +614,8 @@ function paint(){
  const M=on('mesas'),G=on('grupos'),B=on('banquete'),MS=on('mensajes');
  const rows=merge();
  const total=rows.length,si=rows.filter(r=>r.st==='si'),no=rows.filter(r=>r.st==='no'),pend=rows.filter(r=>r.st==='pend');
- const seats=rows.reduce((a,r)=>a+r.pases,0),ppl=si.reduce((a,r)=>a+r.conf,0);
- const noPpl=no.reduce((a,r)=>a+r.pases,0)+si.reduce((a,r)=>a+Math.max(0,r.pases-r.conf-r.falta),0)+pend.reduce((a,r)=>a+r.declin,0),pendPpl=pend.reduce((a,r)=>a+r.pases-r.declin,0)+si.reduce((a,r)=>a+r.falta,0);
+ const seats=rows.reduce((a,r)=>a+r.pases,0),ppl=rows.reduce((a,r)=>a+r.c.si,0);
+ const noPpl=rows.reduce((a,r)=>a+r.c.no,0),pendPpl=rows.reduce((a,r)=>a+r.c.pend,0),wait=rows.filter(r=>r.c.pend);
  const dl=days(DEADLINE),dw=days(WEDDING);
  /* resumen en datos */
  $('#nY').textContent=ppl;$('#nP').textContent=pendPpl;$('#nN').textContent=noPpl;
@@ -578,17 +627,18 @@ function paint(){
  $('#sWed').textContent=dw>0?dw:'¡Hoy!';
  /* requiere atención */
  const diet=si.filter(r=>r.alergias),msgs=no.filter(r=>r.mensaje),noTable=rows.filter(r=>r.st!=='no'&&!r.mesa);
- const recent=[...si,...no].sort((a,b)=>b.at-a.at)[0];
+ const lasts=rows.filter(r=>r.at&&(r.c.si||r.c.no)).sort((a,b)=>b.at-a.at).slice(0,5);
+ $('#lastWrap').hidden=!lasts.length;
+ $('#lasts').innerHTML=lasts.map(r=>`<button class="last" data-open="${esc(r.id)}">${num(r)}<p>${esc(r.nombre)}<span class="ppl">${r.pases===1?chipP(r.c.si?'si':'no',r.c.si?'Viene':'No viene'):chips(r,'si')+chips(r,'no')}</span></p><time>${ago(r.at)}</time></button>`).join('');
  const at=[];
- if(pend.length)at.push(`<div class="line"><span class="dot">${ICON.clock}</span><p>${pend.length} ${plural(pend.length,'invitación sin responder','invitaciones sin responder')}<small>${pendPpl} ${plural(pendPpl,'persona','personas')}${dl>0?` · faltan ${dl} ${plural(dl,'día','días')}`:''}</small></p><button class="go" data-go="inv:pend">Ver</button></div>`);
+ if(wait.length)at.push(`<div class="line"><span class="dot">${ICON.clock}</span><p>${wait.length} ${plural(wait.length,'invitación por responder','invitaciones por responder')}<small>${pendPpl} ${plural(pendPpl,'persona','personas')}${dl>0?` · faltan ${dl} ${plural(dl,'día','días')}`:''}</small></p><button class="go" data-go="inv:pend">Ver</button></div>`);
  if(B&&diet.length)at.push(`<div class="line"><span class="dot">${ICON.leaf}</span><p>${diet.length} ${plural(diet.length,'invitación con alergias','invitaciones con alergias')}<small>Para avisar al banquete</small></p><button class="go" data-go="banquete">Ver</button></div>`);
  if(msgs.length)at.push(`<div class="line"><span class="dot">${ICON.msg}</span><p>${msgs.length} ${plural(msgs.length,'mensaje de alguien que no podrá ir','mensajes de quienes no podrán ir')}</p><button class="go" data-go="inv:no">Leer</button></div>`);
  if(M&&total&&noTable.length)at.push(`<div class="line"><span class="dot">${ICON.table}</span><p>${noTable.length} ${plural(noTable.length,'invitación sin mesa','invitaciones sin mesa')}</p><button class="go" data-go="mesas">Asignar</button></div>`);
  if(MS){const unsent=rows.filter(r=>!r.marks.enviada).length;
   const due=dl<=14&&dl>7?'recordatorio1':dl<=7&&dl>=0?'recordatorio2':'';
-  if(due){const f=MTYPES[due],n=pend.filter(r=>!r.marks[f]).length;if(n)at.unshift(`<div class="line" style="background:#fff8ee"><span class="dot">${ICON.msg}</span><p>Es momento del ${due==='recordatorio1'?'Recordatorio 1':'Recordatorio 2'}<small>${n} ${plural(n,'invitación sin responder','invitaciones sin responder')} por recordar</small></p><button class="go" data-go="msg:${due}">Enviar</button></div>`)}
+  if(due){const f=MTYPES[due],n=wait.filter(r=>!r.marks[f]).length;if(n)at.unshift(`<div class="line" style="background:#fff8ee"><span class="dot">${ICON.msg}</span><p>Es momento del ${due==='recordatorio1'?'Recordatorio 1':'Recordatorio 2'}<small>${n} ${plural(n,'invitación sin responder','invitaciones sin responder')} por recordar</small></p><button class="go" data-go="msg:${due}">Enviar</button></div>`)}
   if(unsent)at.push(`<div class="line"><span class="dot">${ICON.msg}</span><p>${unsent} ${plural(unsent,'invitación por enviar','invitaciones por enviar')}</p><button class="go" data-go="msg:invitacion">Enviar</button></div>`)}
- if(recent)at.push(`<div class="line"><span class="dot">${ICON.heart}</span><p>Última respuesta: ${esc(recent.nombre)}<small>${stTxt(recent)} · ${ago(recent.at)}</small></p></div>`);
  $('#attn').innerHTML=at.length?at.join(''):'<p class="empty">Todo en orden por ahora.</p>';
  /* por grupo */
  const gmap=new Map();rows.forEach(r=>{const k=r.grupo||'Sin grupo';const g=gmap.get(k)||{inv:0,seats:0,ppl:0};g.inv++;g.seats+=r.pases;g.ppl+=r.st==='si'?r.conf:0;gmap.set(k,g)});
@@ -599,28 +649,31 @@ function paint(){
  $('#wishes').innerHTML=ws.length?ws.map(w=>`<div class="wish"><p>“${esc(w.mensaje)}”</p><small>${esc(w.nombre)}${w.timestamp?' · '+ago(Number(w.timestamp)):''}</small></div>`).join(''):'<p class="empty">Todavía no hay buenos deseos.</p>';
  $('#wishMore').hidden=WISHES.length<=3;$('#wishMore').textContent=wishAll?'Ver menos':`Ver todos (${WISHES.length})`;
  /* invitados */
- $('#leadInv').textContent=total?`${si.length} ${plural(si.length,'invitación confirmada','invitaciones confirmadas')}, ${pend.length} sin responder y ${no.length} no ${plural(no.length,'puede','pueden')}.`:'';
- $('#cTodos').textContent=total;$('#cSi').textContent=si.length;$('#cNo').textContent=no.length;$('#cPend').textContent=pend.length;
+ $('#cTodos').textContent=seats;$('#cSi').textContent=ppl;$('#cNo').textContent=noPpl;$('#cPend').textContent=pendPpl;
  const used=[...new Set(rows.map(r=>r.grupo).filter(Boolean))];
  $('#gFilter').hidden=!G;if(!G)gfilter='';
  $('#gFilter').innerHTML=`<option value="">Todos los grupos</option>`+[...GROUPS,...used.filter(g=>!GROUPS.includes(g))].map(g=>`<option${g===gfilter?' selected':''}>${esc(g)}</option>`).join('')+`<option value="__none"${gfilter==='__none'?' selected':''}>Sin grupo</option>`;
  const q=norm(query);
- const list=rows.filter(r=>(filter==='todos'||r.st===filter)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&hit(r,q,r.nombre+' '+r.per.map(p=>p.n).join(' ')));
+ const list=rows.filter(r=>(filter==='todos'||r.c[filter]>0)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&hit(r,q,r.nombre+' '+r.per.map(p=>p.n).join(' ')));
  window.__visible=list;
+ const lp=list.reduce((a,r)=>a+(filter==='todos'?r.pases:r.c[filter]),0),li=`${list.length} ${plural(list.length,'invitación','invitaciones')}`;
+ $('#leadInv').innerHTML=!total||!list.length?'':filter==='si'?`<b>${lp} ${plural(lp,'persona viene','personas vienen')}</b>, de ${li}.`:filter==='no'?`<b>${lp} ${plural(lp,'persona no viene','personas no vienen')}</b>, de ${li}.`:filter==='pend'?`<b>${plural(lp,'Falta','Faltan')} ${lp} ${plural(lp,'persona','personas')} por responder</b>, de ${li}.${MS?' <button class="lnk" data-rem style="font-size:14px">Enviar recordatorio</button>':''}`:`<b>${lp} ${plural(lp,'persona invitada','personas invitadas')}</b>, en ${li}.`;
  $('#copyAllTxt').textContent=`Copiar ${list.length} ${plural(list.length,'link','links')}`;$('#copyAll').disabled=!list.length;
  $('#list').innerHTML=list.length?list.slice(0,shown).map(r=>{
-  const sub=[`${r.st==='si'?r.conf+' de '+r.pases:r.pases} ${plural(r.pases,'pase','pases')}`];
-  if(r.falta&&(r.conf||r.declin))sub.push(`${r.falta===1?'falta':'faltan'} ${r.falta} por responder`);if(M&&r.mesa)sub.push(esc(tableName(r.mesa)));if(r.alergias)sub.push(`<span class="al">${esc(r.alergias)}</span>`);if(r.mensaje)sub.push('Dejó un mensaje');
-  const det=[['Pases asignados',r.pases],['Vienen',r.st==='pend'?'—':r.conf],['Respondió',r.at?fmtDate(r.at)+' · '+fmtTime(r.at):'Aún no']];
-  r.per.forEach(p=>det.push([p.n,p.s==='si'?'✓ Asistirá':p.s==='no'?'✕ No asistirá':'Sin responder']));
+  const F=filter,pl=F==='todos'?pillOf(r):[F,`${r.c[F]} ${plural(r.c[F],'persona','personas')}`];
+  const who=F==='todos'?KS.map(k=>chips(r,k)).join(''):chips(r,F);
+  const also=F==='todos'?'':KS.filter(k=>k!==F&&r.c[k]).map(k=>WTXT[k](r.c[k])).join(' · ');
+  const sub=[];if(also)sub.push('De la misma invitación: '+also);if(M&&r.mesa)sub.push(esc(tableName(r.mesa)));if(r.alergias)sub.push(`<span class="al">Alergias: ${esc(r.alergias)}</span>`);if(r.mensaje)sub.push('Dejó un mensaje: ábrelo para leerlo');
+  const det=[['Pases asignados',r.pases],...(r.per.length?[]:[['Vienen',r.c.si],['No vienen',r.c.no],['Faltan por responder',r.c.pend]]),['Respondió',r.at?fmtDate(r.at)+' · '+fmtTime(r.at):'Aún no']];
+  r.per.forEach(p=>det.push([p.n,p.s==='si'?'✓ Viene':p.s==='no'?'✕ No viene':'Falta']));
   if(r.alergias)det.push(['Alergias',r.alergias]);if(r.mensaje)det.push(['Mensaje',r.mensaje]);
   const gopts=['',...GROUPS,...(r.grupo&&!GROUPS.includes(r.grupo)?[r.grupo]:[])].map(g=>`<option value="${esc(g)}"${g===r.grupo?' selected':''}>${g?esc(g):'Sin grupo'}</option>`).join('');
-  return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh" aria-expanded="${openId===r.id}">${num(r)}<span class="who"><b>${esc(r.nombre)}</b><small>${sub.join(' · ')}</small></span><span class="st ${r.st}">${stTxt(r)}</span>${CHEV}</button>
+  return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh multi" aria-expanded="${openId===r.id}">${num(r)}<span class="who"><span class="hd"><b>${esc(r.nombre)}</b><span class="pill t-${pl[0]}">${pl[1]}</span></span>${who?`<span class="ppl">${who}</span>`:''}${sub.length?`${sub.map(t=>`<small class="also">${t}</small>`).join('')}`:''}</span>${CHEV}</button>
   <div class="det"><div><div class="box"><dl>${det.map(d=>`<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>
    <div class="ctl"${M&&G?'':' style="grid-template-columns:1fr"'}${M||G?'':' hidden'}>${G?`<label>Grupo<select data-k="grupo">${gopts}</select></label>`:''}${M?`<label>Mesa<input data-k="mesa" value="${esc(r.mesa)}" placeholder="Ej. 4" maxlength="20" enterkeyhint="done"></label>`:''}</div>
-   <div class="acts"><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar mensaje</a>`:''}</div>
+   <div class="acts"><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar invitación</a>`:''}</div>
   </div></div></div></div>`}).join('')
-  :`<p class="empty">${total?'No hay invitados con ese filtro.':'Aún no hay invitados cargados en este evento.'}</p>`;
+  :`<p class="empty">${total?''+(query?'No encontramos a nadie con esa búsqueda.':filter==='si'?'Todavía nadie ha confirmado que viene.':filter==='no'?'Nadie ha dicho que no viene.':filter==='pend'?'¡Ya respondieron todos!':'No hay invitados con ese filtro.')+'':'Aún no hay invitados cargados en este evento.'}</p>`;
  $('#more').hidden=list.length<=shown;
  /* mesas */
  const tmap=new Map();rows.filter(r=>r.st!=='no'&&r.mesa).forEach(r=>{const t=tmap.get(r.mesa)||[];t.push(r);tmap.set(r.mesa,t)});
@@ -761,7 +814,7 @@ function $$m(sel){return [...document.querySelectorAll(sel)]}
 const fmtShort=t=>new Date(t).toLocaleDateString('es-GT',{day:'numeric',month:'short'});
 function paintMsgs(rows){
  const dl=days(DEADLINE),dR1=new Date(DEADLINE.getTime()-14*864e5),dR2=new Date(DEADLINE.getTime()-7*864e5);
- const active=rows,pend=rows.filter(r=>r.st==='pend');
+ const active=rows,pend=rows.filter(r=>r.c.pend>0);
  const pool=k=>k==='invitacion'?active:pend;
  const left=k=>pool(k).filter(r=>!r.marks[MTYPES[k]]).length;
  const due1=dl<=14&&dl>7,due2=dl<=7&&dl>=0;
@@ -794,7 +847,11 @@ $$m('.chip[data-ms]').forEach(b=>b.addEventListener('click',()=>{mstate=b.datase
 $('#qm').addEventListener('input',e=>{mq=e.target.value;render()});
 
 /* ---------- eventos ---------- */
-function setFilter(f){filter=f;shown=50;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
+document.querySelectorAll('[data-ic]').forEach(x=>x.innerHTML=TIC[x.dataset.ic]);
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;query='';$('#q').value='';gfilter='';setFilter(b.dataset.go);location.hash='invitados'});
+$('#lasts').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;gfilter='';query='#'+b.dataset.open;$('#q').value=query;openId=b.dataset.open;setFilter('todos');location.hash='invitados'});
+$('#leadInv').addEventListener('click',e=>{if(!e.target.closest('[data-rem]'))return;const d=days(DEADLINE);setMType(d<=7?'recordatorio2':'recordatorio1');location.hash='mensajes'});
+function setFilter(f){filter=f;shown=50;document.querySelectorAll('.ftab[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
 $('#list').addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]');
  if(a){const id=a.closest('.row').dataset.id,r=merge().find(x=>x.id===id);if(!r)return;
@@ -812,7 +869,7 @@ $('#freeBox').addEventListener('change',async e=>{const inp=e.target;if(!inp.clo
 $('#attn').addEventListener('click',e=>{const g=e.target.closest('.go');if(!g)return;const v=g.dataset.go;
  if(v.startsWith('inv:')){gfilter='';setFilter(v.slice(4));location.hash='invitados'}else if(v.startsWith('msg:')){setMType(v.slice(4));location.hash='mensajes'}else location.hash=v});
 $('#groups').addEventListener('click',e=>{const g=e.target.closest('.go');if(!g)return;gfilter=g.dataset.go.slice(4);setFilter('todos');location.hash='invitados'});
-document.querySelectorAll('.chip[data-f]').forEach(t=>t.addEventListener('click',()=>setFilter(t.dataset.f)));
+document.querySelectorAll('.ftab[data-f]').forEach(t=>t.addEventListener('click',()=>setFilter(t.dataset.f)));
 $('#gFilter').addEventListener('change',e=>{gfilter=e.target.value;shown=50;render()});
 $('#q').addEventListener('input',e=>{query=e.target.value;shown=50;render()});
 $('#more').addEventListener('click',()=>{shown+=50;render()});
