@@ -967,6 +967,7 @@ async function createInvitado(arg1, arg2) {
     nombre,
     pases,
     integrantes,
+    ninos: Math.max(0, Number(payload.ninos) || 0),
     activo
   };
 
@@ -1003,6 +1004,7 @@ async function updateInvitado(arg1, arg2, arg3) {
     nombre,
     pases,
     integrantes,
+    ninos: Math.max(0, Number(typeof payload.ninos === "undefined" ? current.ninos : payload.ninos) || 0),
     activo
   };
 

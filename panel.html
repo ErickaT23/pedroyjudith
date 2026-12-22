@@ -519,16 +519,23 @@ let GUESTS=[],RSVP=[],PANEL={},WISHES=[],DB=null;
 let filter='todos',gfilter='',query='',shown=50,openId=null,afilter='por',aquery='',wishAll=false,started=false,pending=false;
 function merge(){
  const byId=new Map();
- GUESTS.filter(g=>g.activo!==false).forEach(g=>byId.set(String(g.id),{id:String(g.id),nombre:g.nombre||'Invitado',pases:Math.max(1,Number(g.pases)||1),r:null}));
+ GUESTS.filter(g=>g.activo!==false).forEach(g=>byId.set(String(g.id),{id:String(g.id),nombre:g.nombre||'Invitado',pases:Math.max(1,Number(g.pases)||1),mem:Array.isArray(g.integrantes)?g.integrantes.filter(m=>m&&m.nombre):[],r:null}));
  RSVP.forEach(r=>{const id=String(r.id||r._key);let row=byId.get(id);
-  if(!row){row={id,nombre:r.nombre||'Invitado',pases:Math.max(1,Number(r.pasesAsignados)||1),r:null};byId.set(id,row)}row.r=r});
+  if(!row){row={id,nombre:r.nombre||'Invitado',pases:Math.max(1,Number(r.pasesAsignados)||1),mem:[],r:null};byId.set(id,row)}row.r=r});
  return [...byId.values()].map(x=>{const r=x.r,p=PANEL[x.id]||{};let st='pend',conf=0;
   if(r&&r.confirmado!==false&&(r.respuesta||r.cantidadConfirmada!=null)){
    conf=Math.max(0,Number(r.cantidadConfirmada)||0);
    st=(r.respuesta==='no'&&conf===0)?'no':(conf>0||r.respuesta==='si'?'si':'pend');
    if(st==='si'&&!conf)conf=x.pases}
+  /* confirmación por persona: quién viene, quién no y quién falta */
+  let per=[],falta=0;
+  if(x.mem.length>1){const L=k=>(r&&Array.isArray(r[k])?r[k]:[]).filter(m=>m&&m.id!=null),Y=L('integrantesConfirmados'),N=L('integrantesDeclinados');
+   const ids=new Set(x.mem.map(m=>String(m.id))),own=[...Y,...N].some(m=>ids.has(String(m.id))||/^x\d+$/.test(m.id));
+   const all=[...x.mem];[...Y,...N].forEach(m=>{if(/^x\d+$/.test(m.id)&&!all.some(a=>String(a.id)===String(m.id)))all.push(m)});
+   per=all.map(m=>({n:m.nombre,s:!own?st:Y.some(y=>String(y.id)===String(m.id))?'si':N.some(y=>String(y.id)===String(m.id))?'no':'pend'}));
+   if(own){falta=Math.max(0,x.pases-Y.length-N.length);if(st==='no'&&falta)st='pend'}}
   const ll=p.llegada&&typeof p.llegada==='object'?p.llegada:null;
-  return{...x,st,conf,at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
+  return{...x,per,falta,declin:per.filter(p=>p.s==='no').length,st,conf,at:r?Number(r.fechaConfirmacion)||0:0,alergias:r&&r.alergias||'',mensaje:r&&r.mensaje||'',
    grupo:p.grupo||'',mesa:p.mesa!=null?String(p.mesa):'',llegaron:ll?Math.max(0,Number(ll.personas)||0):0,llegoAt:ll?Number(ll.at)||0:0,marks:{enviada:p.enviada||0,r1:p.r1||0,r2:p.r2||0}}
  }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}
 
@@ -554,7 +561,7 @@ function paint(){
  const rows=merge();
  const total=rows.length,si=rows.filter(r=>r.st==='si'),no=rows.filter(r=>r.st==='no'),pend=rows.filter(r=>r.st==='pend');
  const seats=rows.reduce((a,r)=>a+r.pases,0),ppl=si.reduce((a,r)=>a+r.conf,0);
- const noPpl=no.reduce((a,r)=>a+r.pases,0)+si.reduce((a,r)=>a+Math.max(0,r.pases-r.conf),0),pendPpl=pend.reduce((a,r)=>a+r.pases,0);
+ const noPpl=no.reduce((a,r)=>a+r.pases,0)+si.reduce((a,r)=>a+Math.max(0,r.pases-r.conf-r.falta),0)+pend.reduce((a,r)=>a+r.declin,0),pendPpl=pend.reduce((a,r)=>a+r.pases-r.declin,0)+si.reduce((a,r)=>a+r.falta,0);
  const dl=days(DEADLINE),dw=days(WEDDING);
  /* resumen en datos */
  $('#nY').textContent=ppl;$('#nP').textContent=pendPpl;$('#nN').textContent=noPpl;
@@ -593,18 +600,19 @@ function paint(){
  $('#gFilter').hidden=!G;if(!G)gfilter='';
  $('#gFilter').innerHTML=`<option value="">Todos los grupos</option>`+[...GROUPS,...used.filter(g=>!GROUPS.includes(g))].map(g=>`<option${g===gfilter?' selected':''}>${esc(g)}</option>`).join('')+`<option value="__none"${gfilter==='__none'?' selected':''}>Sin grupo</option>`;
  const q=norm(query);
- const list=rows.filter(r=>(filter==='todos'||r.st===filter)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&(!q||norm(r.nombre).includes(q)));
+ const list=rows.filter(r=>(filter==='todos'||r.st===filter)&&(!gfilter||(gfilter==='__none'?!r.grupo:r.grupo===gfilter))&&(!q||norm(r.nombre+' '+r.per.map(p=>p.n).join(' ')).includes(q)));
  if(filter==='si'||filter==='no')list.sort((a,b)=>b.at-a.at);
  window.__visible=list;
  $('#copyAllTxt').textContent=`Copiar ${list.length} ${plural(list.length,'link','links')}`;$('#copyAll').disabled=!list.length;
  $('#list').innerHTML=list.length?list.slice(0,shown).map(r=>{
   const sub=[`${r.st==='si'?r.conf+' de '+r.pases:r.pases} ${plural(r.pases,'pase','pases')}`];
-  if(M&&r.mesa)sub.push(esc(tableName(r.mesa)));if(r.alergias)sub.push(`<span class="al">${esc(r.alergias)}</span>`);if(r.mensaje)sub.push('Dejó un mensaje');
+  if(r.falta&&(r.conf||r.declin))sub.push(`${r.falta===1?'falta':'faltan'} ${r.falta} por responder`);if(M&&r.mesa)sub.push(esc(tableName(r.mesa)));if(r.alergias)sub.push(`<span class="al">${esc(r.alergias)}</span>`);if(r.mensaje)sub.push('Dejó un mensaje');
   const det=[['Pases asignados',r.pases],['Vienen',r.st==='pend'?'—':r.conf],['Respondió',r.at?fmtDate(r.at)+' · '+fmtTime(r.at):'Aún no']];
+  r.per.forEach(p=>det.push([p.n,p.s==='si'?'✓ Asistirá':p.s==='no'?'✕ No asistirá':'Sin responder']));
   if(r.alergias)det.push(['Alergias',r.alergias]);if(r.mensaje)det.push(['Mensaje',r.mensaje]);
   const gopts=['',...GROUPS,...(r.grupo&&!GROUPS.includes(r.grupo)?[r.grupo]:[])].map(g=>`<option value="${esc(g)}"${g===r.grupo?' selected':''}>${g?esc(g):'Sin grupo'}</option>`).join('');
   return `<div class="row${openId===r.id?' open':''}" data-id="${esc(r.id)}"><button class="rh" aria-expanded="${openId===r.id}"><span class="who"><b>${esc(r.nombre)}</b><small>${sub.join(' · ')}</small></span><span class="st ${r.st}">${stTxt(r)}</span>${CHEV}</button>
-  <div class="det"><div><div class="box"><dl>${det.map(d=>`<dt>${d[0]}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>
+  <div class="det"><div><div class="box"><dl>${det.map(d=>`<dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd>`).join('')}</dl>
    <div class="ctl"${M&&G?'':' style="grid-template-columns:1fr"'}${M||G?'':' hidden'}>${G?`<label>Grupo<select data-k="grupo">${gopts}</select></label>`:''}${M?`<label>Mesa<input data-k="mesa" value="${esc(r.mesa)}" placeholder="Ej. 4" maxlength="20" enterkeyhint="done"></label>`:''}</div>
    <div class="acts"><button class="btn" data-a="copy">${ICON.copy}Copiar link</button>${on('mensajes')?`<a class="btn" href="#mensajes">Enviar mensaje</a>`:''}</div>
   </div></div></div></div>`}).join('')
@@ -818,8 +826,8 @@ $('#arrList').addEventListener('click',async e=>{const b=e.target.closest('[data
 $('#csv').addEventListener('click',()=>{
  const M=on('mesas');
  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
- const lines=[['ID','Nombre','Respuesta','Pases asignados','Personas que vienen','Grupo',...(M?['Mesa']:[]),'Fecha de respuesta','Alergias','Mensaje','Link de invitación'].map(q).join(',')];
- merge().forEach(r=>lines.push([r.id,r.nombre,stTxt(r),r.pases,r.st==='pend'?'':r.conf,r.grupo,...(M?[r.mesa]:[]),r.at?new Date(r.at).toLocaleString('es-GT'):'',r.alergias,r.mensaje,inviteLink(r.id)].map(q).join(',')));
+ const lines=[['ID','Nombre','Respuesta','Pases asignados','Personas que vienen','Asistirán','No asistirán','Sin responder','Grupo',...(M?['Mesa']:[]),'Fecha de respuesta','Alergias','Mensaje','Link de invitación'].map(q).join(',')];
+ merge().forEach(r=>lines.push([r.id,r.nombre,stTxt(r),r.pases,r.st==='pend'?'':r.conf,...['si','no','pend'].map(k=>r.per.filter(p=>p.s===k).map(p=>p.n).join(', ')),r.grupo,...(M?[r.mesa]:[]),r.at?new Date(r.at).toLocaleString('es-GT'):'',r.alergias,r.mensaje,inviteLink(r.id)].map(q).join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`confirmaciones-${EVENT_ID}.csv`;document.body.appendChild(a);a.click();a.remove()});
 $('#print1').addEventListener('click',()=>{
  const M=on('mesas');

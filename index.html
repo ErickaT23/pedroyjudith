@@ -363,12 +363,27 @@ h3{margin:0;font:400 calc(12px * var(--sb))/1.4 var(--f-caps);letter-spacing:.17
 <style>
 .rsvp{padding-left:22px;padding-right:22px}
 .dl{margin:-6px 0 26px;font-style:italic}
-.pase{position:relative;width:min(100%,350px);margin:0 auto;aspect-ratio:3/4;background:url(img/pase.webp?v=4) center/100% 100% no-repeat;box-shadow:var(--hoja);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15% 15.5%}
+.pase{position:relative;width:min(100%,350px);margin:0 auto;min-height:466px;border:44px solid transparent;border-image:url(img/pase-personas.webp?v=4) 98 fill/44px round;box-shadow:var(--hoja);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px}
 .pase small{display:block;font:400 calc(11px * var(--sb))/1.4 var(--f-caps);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .pase .who{margin:10px 0 16px;font:400 calc(clamp(27px,7.6vw,33px) * var(--st))/1.12 var(--f-title);color:var(--deep);text-wrap:balance}
 .pase .n{font:400 calc(38px * var(--sb))/1 var(--f-body);color:var(--deep);font-variant-numeric:lining-nums;margin-bottom:3px}
 .ask{margin:22px 0 14px;font:italic 500 calc(20px * var(--sb))/1.3 var(--f-body);color:var(--deep)}
 .yn{display:flex;gap:10px;justify-content:center}.yn .btn{min-width:88px;background:#fff}
+/* confirmación por persona */
+.per,.pp-ask{display:none}
+.pp .per{display:block;width:100%}.pp .pp-ask{display:block}.pp .yn,.pp .ask:not(.pp-ask),.pp .status{display:none!important}
+.per ul{list-style:none;margin:0;padding:0}
+.per li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;text-align:left;border-top:1px solid rgba(205,196,184,.7)}
+.per li:last-child{border-bottom:1px solid rgba(205,196,184,.7)}
+.per .nb{flex:1;font-size:calc(17px * var(--sb));line-height:1.2;color:var(--deep);overflow-wrap:anywhere}
+.per .op2{display:flex;gap:6px;flex:none}
+.per .op2 button{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--mute);font:400 calc(12px * var(--sb))/1 var(--f-caps);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.per .op2 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.per .rs{flex:none;font:italic 500 calc(16px * var(--sb))/1.2 var(--f-body);color:var(--mute)}.per .rs.si{color:#5c7358}
+.per .btn{margin-top:18px;background:#fff}.per .btn:disabled{opacity:.45;cursor:default}
+.per .nota{margin:14px 0 0;font-style:italic;font-size:calc(16px * var(--sb));line-height:1.35;text-wrap:balance}
+.res{list-style:none;margin:0 0 16px;padding:0}.res li{padding:3px 0;font-size:calc(18px * var(--sb));line-height:1.3;color:var(--deep)}.res b{display:block;margin-top:8px;font:400 calc(11px * var(--sb))/1.5 var(--f-caps);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.con-ninos #ninos{display:none!important}
 .pers{margin:24px 0 0;font:400 calc(11.5px * var(--sb))/1.6 var(--f-caps);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-wrap:balance}
 .status{display:none}
 .rsvp.answered .yn,.rsvp.answered .ask{display:none}
@@ -403,6 +418,8 @@ h3{margin:0;font:400 calc(12px * var(--sb))/1.4 var(--f-caps);letter-spacing:.17
   <div class="n" id="gPass">4</div>
   <small id="gWord">lugares reservados</small>
   <p class="ask">¿Nos acompañas?</p>
+  <p class="ask pp-ask" data-t2d-skip>¿Quiénes nos acompañan?</p>
+  <div class="per" id="per" data-t2d-skip></div>
   <div class="yn"><button class="btn" data-a="si">Sí</button><button class="btn" data-a="no">No</button></div>
   <div class="status" role="status"><p id="stTxt"></p></div>
  </div>
@@ -616,25 +633,72 @@ const EVENT_ID=QS.get('eventId')||(window.config&&window.config.event&&window.co
 /* Sin ?id= (vista de muestra) se usan estos invitados de ejemplo y nada se guarda en Firebase */
 const DEMO_GUESTS={1:{n:'Familia Pérez Morales',p:4},2:{n:'Lic. Carlos Méndez y Sra.',p:2},3:{n:'Sofía Castillo',p:1},4:{n:'Familia Ramírez Ortiz',p:5},5:{n:'Javier y Lucía',p:2}};
 const DEMO=!id;if(DEMO)document.documentElement.classList.add('demo');
-const G={id:id||'demo',n:DEMO_GUESTS[1].n,p:DEMO_GUESTS[1].p};
+/* Vista previa: con window.T2D_DEMO_LIST se puede ver cada invitado con #id-1, #id-2… */
+const DL=window.T2D_DEMO_LIST,DI=(/^#id-(\d+)$/.exec(location.hash)||[])[1]||'1',DG=DL&&(DL[DI]||DL[1])||{nombre:DEMO_GUESTS[1].n,pases:DEMO_GUESTS[1].p,integrantes:['Andrés Pérez','Lucía Morales','Sofía Pérez','Mateo Pérez'].map((n,i)=>({id:'m'+(i+1),nombre:n}))};
+if(DL)addEventListener('hashchange',()=>{if(/^#id-/.test(location.hash))location.reload()});
+const G={id:id||'demo',n:DG.nombre,p:DG.pases,m:[],k:0};
+/* personas de la invitación; si hay más lugares que nombres, se completa con “Acompañante” */
+function setPeople(g){const m=(g&&Array.isArray(g.integrantes)?g.integrantes:[]).filter(x=>x&&x.nombre).map((x,i)=>({id:String(x.id||'m'+(i+1)),nombre:String(x.nombre)})).slice(0,G.p);
+ if(m.length)for(let i=m.length+1,f=G.p-m.length;i<=G.p;i++)m.push({id:'x'+i,nombre:f>1?'Acompañante '+(i-(G.p-f)):'Acompañante'});
+ G.m=m.length>1?m:[];G.k=Math.max(0,Number(g&&g.ninos)||0);
+ /* si la invitación incluye niños, no se le muestra “Noche para adultos” */
+ document.documentElement.classList.toggle('con-ninos',G.k>0);rsvpSec.classList.toggle('pp',G.m.length>0);paintPer()}
 const lug=n=>n==1?'lugar reservado':'lugares reservados';
 function paintGuest(){$('#gName').textContent=G.n;const gn=$('#gateName');if(gn)gn.textContent=G.n;$('#gPass').textContent=G.p;$('#gWord').textContent=lug(G.p)}
-paintGuest();
 const dbReady=new Promise(res=>{const t0=Date.now();(function w(){if(window.RSVPDatabase)return res(window.RSVPDatabase);if(Date.now()-t0>8000)return res(null);setTimeout(w,60)})()});
-const rsvpSec=$('#rsvp');
+const rsvpSec=$('#rsvp'),perEl=$('#per');
+const SEL={},ANS={};let sending=false;
+const juntos=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+function paintPer(){if(!G.m.length){perEl.innerHTML='';return}
+ const falta=G.m.filter(m=>!ANS[m.id]),van=G.m.filter(m=>ANS[m.id]==='si').length;
+ perEl.innerHTML=`<ul>${G.m.map(m=>`<li><span class="nb">${esc(m.nombre)}</span>${ANS[m.id]?`<span class="rs ${ANS[m.id]}">${ANS[m.id]==='si'?'Asistirá':'No asistirá'}</span>`:`<span class="op2" role="group" aria-label="${esc(m.nombre)}"><button type="button" data-m="${esc(m.id)}" data-v="si" aria-pressed="${SEL[m.id]==='si'}">Sí</button><button type="button" data-m="${esc(m.id)}" data-v="no" aria-pressed="${SEL[m.id]==='no'}">No</button></span>`}</li>`).join('')}</ul>`
+  +(falta.length?`<button class="btn" type="button" id="perSend"${falta.some(m=>SEL[m.id])?'':' disabled'}>Enviar respuesta</button><p class="nota">${falta.length<G.m.length?`Falta la respuesta de ${esc(juntos(falta.map(m=>m.nombre)))}`:'Elige Sí o No para cada persona'}</p>`
+   :`<p class="nota">${van?`¡Gracias! ${van===1?'Confirmaste 1 lugar':`Confirmaste ${van} lugares`}. ${esc(T2D.frase('nosVemos'))}`:'Gracias por avisarnos. Los vamos a extrañar.'}</p>`)}
+perEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='perSend'){perModal();return}
+ const {m,v}=b.dataset;if(SEL[m]===v)delete SEL[m];else SEL[m]=v;paintPer();const n=perEl.querySelector(`[data-m="${CSS.escape(m)}"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})});
+/* lee una confirmación guardada y la reparte entre las personas */
+function readAns(c){Object.keys(ANS).forEach(k=>delete ANS[k]);if(!c||!c.confirmado)return;const ids=new Set(G.m.map(m=>m.id));let hit=false;
+ [['si',c.integrantesConfirmados],['no',c.integrantesDeclinados]].forEach(([v,l])=>(Array.isArray(l)?l:[]).forEach(x=>{const k=String(x&&x.id);if(ids.has(k)){ANS[k]=v;hit=true}}));
+ if(!hit)G.m.forEach(m=>{ANS[m.id]=c.respuesta==='no'?'no':'si'});
+ Object.keys(ANS).forEach(k=>delete SEL[k])}
+function perModal(){const si=G.m.filter(m=>!ANS[m.id]&&SEL[m.id]==='si'),no=G.m.filter(m=>!ANS[m.id]&&SEL[m.id]==='no'),pen=G.m.filter(m=>!ANS[m.id]&&!SEL[m.id]);
+ if(!si.length&&!no.length)return;
+ openModal(`<h2 id="mdlT">Revisa tu respuesta</h2><ul class="res">${si.length?`<li><b>Asistirán</b></li>${si.map(m=>`<li>${esc(m.nombre)}</li>`).join('')}`:''}${no.length?`<li><b>No asistirán</b></li>${no.map(m=>`<li>${esc(m.nombre)}</li>`).join('')}`:''}</ul>
+ ${pen.length?`<p class="pass">${esc(juntos(pen.map(m=>m.nombre)))} ${pen.length>1?'podrán':'podrá'} responder después con este mismo enlace.</p>`:''}
+ <form id="rf">${si.length?'<div><label for="diet">Alergias o restricciones <i style="color:var(--mute)">(opcional)</i></label><input id="diet" maxlength="150" placeholder="Ej. Ana, sin mariscos"></div>':'<div><label for="msg">Un mensaje para los novios <i style="color:var(--mute)">(opcional)</i></label><textarea id="msg" rows="3" maxlength="280"></textarea></div>'}
+ <p class="ferr" id="ferr" role="alert" style="display:none;color:#8f2f2f;margin:4px 0 0"></p>
+ <div class="row"><button class="btn" type="submit" id="rsend">Confirmar</button></div></form>`);
+ $('#rf').addEventListener('submit',async e=>{e.preventDefault();if(sending)return;sending=true;
+  const btn=$('#rsend'),err=$('#ferr');btn.disabled=true;btn.textContent='Enviando…';err.style.display='none';
+  const nota=($('#diet')||$('#msg')).value.trim();
+  const done=()=>{sending=false;paintPer();mdlB.innerHTML=`<h2 id="mdlT">¡Gracias!</h2><p>${si.length?`${si.length===1?'Confirmaste 1 lugar':`Confirmaste ${si.length} lugares`}. ${esc(T2D.frase('nosVemos'))}`:esc(T2D.frase('graciasNo'))}</p><button class="btn" id="okClose">Cerrar</button>`;$('#okClose').addEventListener('click',closeModal);$('#okClose').focus()};
+  if(DEMO){[...si,...no].forEach(m=>{ANS[m.id]=SEL[m.id];delete SEL[m.id]});store.set('rsvp-pp-'+DI,ANS);done();return}
+  const fail=msg=>{sending=false;err.textContent=msg;err.style.display='block';btn.disabled=false;btn.textContent='Confirmar'};
+  const db=await dbReady;if(!db){fail('No pudimos conectar. Revisa tu internet e inténtalo de nuevo.');return}
+  const rec=m=>({id:m.id,nombre:m.nombre,pasesAsignados:1});
+  try{
+   /* si otra persona de la familia ya respondió, se conserva lo que escribió */
+   const prev=await db.getConfirmationByGuestId(EVENT_ID,id),pega=(a,b)=>a&&b&&!String(a).includes(b)?a+' · '+b:(b||'');
+   const extra=si.length?{alergias:pega(prev&&prev.alergias,nota)}:{mensaje:pega(prev&&prev.mensaje,nota)};
+   const c=await db.saveConfirmation(EVENT_ID,{id:String(id),nombre:G.n,pasesAsignados:G.p,respuesta:si.length?'si':'no',cantidadConfirmada:si.length,integrantesConfirmados:si.map(rec),integrantesDeclinados:no.map(rec),fechaConfirmacion:Date.now(),...extra});
+   readAns(c);done()}
+  catch(x){console.warn('[Boda] confirmación',x);if(x&&x.code==='RSVP_ALREADY_CONFIRMED'){readAns(x.existingData);done()}else fail('No pudimos guardar tu respuesta. Inténtalo de nuevo en un momento.')}})}
+paintGuest();
 function setStatus(r){if(!r){rsvpSec.classList.remove('answered');return}
  $('#stTxt').textContent=r.a=='si'?`¡Gracias! Confirmaste ${G.p} ${G.p==1?'lugar':'lugares'}. ${T2D.frase('nosVemos')}`:'Gracias por avisarnos. Te vamos a extrañar.';
  rsvpSec.classList.add('answered')}
 /* invitado y confirmación previa */
 (async()=>{
- if(DEMO){setStatus(store.get('rsvp-demo'));return}
+ if(DEMO){setPeople(DG);if(G.m.length){Object.assign(ANS,store.get('rsvp-pp-'+DI)||{});paintPer()}else setStatus(store.get('rsvp-demo'));return}
  const db=await dbReady;
  if(!db){G.n='Invitado especial';G.p=1;paintGuest();return}
  try{const g=await db.getInvitadoById(EVENT_ID,id);
   if(g&&g.activo!==false){G.n=String(g.nombre||'Invitado especial');G.p=Math.max(1,Number(g.pases)||1)}else{G.n='Invitado especial';G.p=1}
-  paintGuest();
+  paintGuest();if(g&&g.activo!==false)setPeople(g);
   const c=await db.getConfirmationByGuestId(EVENT_ID,id);
-  if(c&&c.confirmado)setStatus({a:c.respuesta==='no'?'no':'si'})}
+  if(G.m.length){readAns(c);paintPer()}
+  else if(c&&c.confirmado)setStatus({a:c.respuesta==='no'?'no':'si'})}
  catch(e){console.warn('[Boda] No se pudo leer el invitado',e)}
 })();
 function rsvpModal(a){

@@ -99,6 +99,8 @@ label.f>span{display:block;margin-bottom:4px}
 .g.head{background:var(--soft);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
 .g .id{color:var(--mute);font-size:13px}
 .g .nm{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+
+.edit .mem{grid-column:1/-1;min-height:62px;resize:vertical}
 .g .nm small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
 .g.off .nm,.g.off .ps{opacity:.45}
 .st{font-size:13.5px;font-weight:500}.st.si{color:var(--yes)}.st.no{color:var(--no)}.st.pend{color:var(--pend)}
@@ -231,7 +233,7 @@ details.acc>.body{padding:0 18px 16px}
  <!-- IMPORTAR -->
  <section id="v-importar" hidden>
   <h2>Subir lista de invitados</h2>
-  <p class="lead">Pega la lista o sube un archivo de texto, Excel, Word o PDF. Una invitación por línea o por fila; si trae un número lo usamos como pases (si no, 1 pase). Antes de agregarla la puedes revisar y corregir.</p>
+  <p class="lead">Pega la lista o sube un archivo de texto, Excel, Word o PDF. Una invitación por línea o por fila; si trae un número lo usamos como pases (si no, 1 pase). En una tabla, la columna “Nombres para las confirmaciones” separa a cada persona para que confirme con su propio botón. Antes de agregarla la puedes revisar y corregir.</p>
   <div class="grid2" style="gap:14px">
    <div class="card">
     <h3>Pegar lista</h3>
@@ -248,7 +250,7 @@ details.acc>.body{padding:0 18px 16px}
   <div class="card" id="pvCard" hidden>
    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px"><h3 id="pvTitle">Revisa la lista</h3><div class="row-actions"><button class="btn" id="pvCancel">Cancelar</button><button class="btn dark" id="pvAdd">Agregar</button></div></div>
    <p class="help" id="pvSum" style="margin:0 0 10px"></p>
-   <div style="overflow-x:auto"><table class="pv"><thead><tr><th style="width:34px"></th><th>Nombre</th><th style="width:90px">Pases</th><th style="width:120px"></th></tr></thead><tbody id="pvBody"></tbody></table></div>
+   <div style="overflow-x:auto"><table class="pv"><thead><tr><th style="width:34px"></th><th>Nombre en la invitación</th><th>Quiénes confirman (separados por coma)</th><th style="width:78px">Pases</th><th style="width:78px">Niños</th><th style="width:120px"></th></tr></thead><tbody id="pvBody"></tbody></table></div>
   </div>
  </section>
 
@@ -417,14 +419,21 @@ function renderGuests(){
  $('#gStats').innerHTML=`<span><b>${act.length}</b> ${plural(act.length,'invitación activa','invitaciones activas')}</span><span><b>${pases}</b> pases</span><span><b>${act.filter(g=>statusOf(g.id)==='si').length}</b> confirmadas</span>${ina.length?`<span><b>${ina.length}</b> ${plural(ina.length,'desactivada','desactivadas')}</span>`:''}`;
  $('#gcT').textContent=all.length;$('#gcA').textContent=act.length;$('#gcI').textContent=ina.length;
  const q=norm(gq);
- const list=(gf==='activos'?act:gf==='inactivos'?ina:all).filter(g=>!q||norm(g.nombre).includes(q)||String(g.id)===q);
+ const list=(gf==='activos'?act:gf==='inactivos'?ina:all).filter(g=>!q||norm(g.nombre+' '+memTxt(g)).includes(q)||String(g.id)===q);
  $('#gList').innerHTML=list.length?`<div class="g head"><span>ID</span><span>Nombre</span><span>Pases</span><span>Respuesta</span><span>Activo</span><span></span></div>`+list.map(g=>{const st=statusOf(g.id),on=g.activo!==false;
-  if(editId===String(g.id))return `<div class="g${on?'':' off'}" data-id="${esc(g.id)}"><span class="id">#${esc(g.id)}</span><div class="edit"><input class="in" data-e="n" value="${esc(g.nombre)}" maxlength="120" aria-label="Nombre"><input class="in" data-e="p" type="number" min="1" max="50" value="${esc(g.pases||1)}" aria-label="Pases"><button class="btn dark sm" data-a="save">Guardar</button><button class="btn sm" data-a="cancel">Cancelar</button></div></div>`;
-  return `<div class="g${on?'':' off'}" data-id="${esc(g.id)}"><span class="id">#${esc(g.id)}</span><span class="nm">${esc(g.nombre)}</span><span class="ps">${esc(g.pases||1)}</span><span class="stc st ${st}">${ST[st]}</span><label class="sw swc" title="${on?'Activo':'Desactivado'}"><input type="checkbox" data-a="act"${on?' checked':''} aria-label="Invitación activa"><span></span></label><span class="meta">#${esc(g.id)} · ${esc(g.pases||1)} ${plural(Number(g.pases)||1,'pase','pases')} · <span class="st ${st}">${ST[st]}</span></span><span class="row-actions"><button class="btn sm" data-a="edit">Editar</button><button class="btn sm" data-a="link">Copiar link</button><button class="btn sm danger" data-a="del">Eliminar</button></span></div>`}).join('')
+  if(editId===String(g.id))return `<div class="g${on?'':' off'}" data-id="${esc(g.id)}"><span class="id">#${esc(g.id)}</span><div class="edit"><input class="in" data-e="n" value="${esc(g.nombre)}" maxlength="120" aria-label="Nombre"><input class="in" data-e="p" type="number" min="1" max="50" value="${esc(g.pases||1)}" aria-label="Pases"><button class="btn dark sm" data-a="save">Guardar</button><button class="btn sm" data-a="cancel">Cancelar</button><textarea class="in mem" data-e="m" rows="2" aria-label="Quiénes confirman, separados por coma" placeholder="Quiénes confirman, separados por coma (vacío: confirma toda la invitación junta)">${esc(memTxt(g))}</textarea></div></div>`;
+  return `<div class="g${on?'':' off'}" data-id="${esc(g.id)}"><span class="id">#${esc(g.id)}</span><span class="nm">${esc(g.nombre)}${memTxt(g)?`<small>${esc(memTxt(g))}</small>`:''}</span><span class="ps">${esc(g.pases||1)}</span><span class="stc st ${st}">${ST[st]}</span><label class="sw swc" title="${on?'Activo':'Desactivado'}"><input type="checkbox" data-a="act"${on?' checked':''} aria-label="Invitación activa"><span></span></label><span class="meta">#${esc(g.id)} · ${esc(g.pases||1)} ${plural(Number(g.pases)||1,'pase','pases')} · <span class="st ${st}">${ST[st]}</span></span><span class="row-actions"><button class="btn sm" data-a="edit">Editar</button><button class="btn sm" data-a="link">Copiar link</button><button class="btn sm danger" data-a="del">Eliminar</button></span></div>`}).join('')
   :`<p class="empty">${all.length?'No hay invitados con ese filtro.':'Aún no hay invitados. Agrégalos arriba o desde “Subir lista”.'}</p>`}
-async function createGuest(nombre,pases,id){
- const rec={id:String(id),nombre:String(nombre).trim().slice(0,120),pases:Math.max(1,Math.min(50,Number(pases)||1)),activo:true};
- if(window.ADMIN_DEMO||!DB){GUESTS.push({...rec,integrantes:[]});return true}
+/* personas de cada invitación: cada una confirma con su propio botón */
+function memTxt(g){return(Array.isArray(g.integrantes)?g.integrantes:[]).map(m=>m&&m.nombre).filter(Boolean).join(', ')}
+const splitNames=s=>String(s||'').split(/[,;\n]+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+/* al editar, quien ya estaba conserva su id para no perder su respuesta */
+function members(txt,old){const o=(Array.isArray(old)?old:[]).filter(m=>m&&m.nombre),names=splitNames(txt),used=new Set(),out=names.map(n=>{const h=o.find(m=>!used.has(m.id)&&norm(m.nombre)===norm(n));if(h)used.add(h.id);return{id:h?h.id:null,nombre:n.slice(0,80),pases:1}});
+ out.forEach((m,i)=>{if(m.id)return;const s=o[i];if(s&&!used.has(s.id)&&names.length===o.length){m.id=s.id;used.add(s.id)}});
+ let k=1;out.forEach(m=>{if(m.id)return;while(used.has('m'+k)||o.some(x=>x.id==='m'+k))k++;m.id='m'+k;used.add(m.id)});return out}
+async function createGuest(nombre,pases,id,mas={}){
+ const rec={id:String(id),nombre:String(nombre).trim().slice(0,120),pases:Math.max(1,Math.min(50,Number(pases)||1)),activo:mas.activo!==false,integrantes:mas.integrantes||[],ninos:Number(mas.ninos)||0};
+ if(window.ADMIN_DEMO||!DB){GUESTS.push(rec);return true}
  await DB.createInvitado(EVENT_ID,rec);return true}
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#addName').value.trim(),p=$('#addPases').value;if(!n)return;
  if(GUESTS.some(g=>norm(g.nombre)===norm(n))&&!(await ask('Ya existe','Ya hay una invitación con ese nombre. ¿Agregarla de todos modos?','Agregar')))return;
@@ -433,14 +442,15 @@ $('#gList').addEventListener('click',async e=>{const b=e.target.closest('[data-a
  if(a==='edit'){editId=id;renderGuests();const i=$('#gList [data-e=n]');if(i){i.focus();i.select()}}
  else if(a==='cancel'){editId=null;renderGuests()}
  else if(a==='save'){const n=$('#gList [data-e=n]').value.trim(),p=Math.max(1,Number($('#gList [data-e=p]').value)||1);if(!n){toast('Escribe un nombre',true);return}
-  editId=null;try{if(window.ADMIN_DEMO||!DB){g.nombre=n;g.pases=p}else await DB.updateInvitado(EVENT_ID,id,{nombre:n,pases:p,activo:g.activo!==false});toast('Guardado');render()}catch(x){console.warn(x);toast('No se pudo guardar.',true)}}
+  const im=members($('#gList [data-e=m]').value,g.integrantes);if(im.length>p){toast(`Hay ${im.length} nombres y ${p} ${plural(p,'pase','pases')}. Corrige uno de los dos.`,true);return}
+  editId=null;try{if(window.ADMIN_DEMO||!DB){g.nombre=n;g.pases=p;g.integrantes=im}else await DB.updateInvitado(EVENT_ID,id,{nombre:n,pases:p,integrantes:im,activo:g.activo!==false});toast('Guardado');render()}catch(x){console.warn(x);toast('No se pudo guardar.',true)}}
  else if(a==='link'){toast(await copy(linkOf(id))?'Link copiado':'No se pudo copiar',false)}
  else if(a==='del'){const st=statusOf(id);
   if(!(await ask('Eliminar invitado',`Se eliminará “${g.nombre}”${st!=='pend'?' y también su respuesta':''}. Esto no se puede deshacer. Si solo quieres ocultarlo, desactívalo.`,'Eliminar',true)))return;
   try{if(window.ADMIN_DEMO||!DB){GUESTS=GUESTS.filter(x=>String(x.id)!==id);RSVP=RSVP.filter(r=>String(r.id)!==id)}else await DB.removeInvitadoCompleto(EVENT_ID,id);toast('Invitado eliminado');render()}catch(x){console.warn(x);toast('No se pudo eliminar.',true)}}});
 $('#gList').addEventListener('change',async e=>{const c=e.target;if(c.dataset.a!=='act')return;const id=c.closest('[data-id]').dataset.id,g=GUESTS.find(x=>String(x.id)===id);if(!g)return;
  try{if(window.ADMIN_DEMO||!DB){g.activo=c.checked}else await DB.updateInvitado(EVENT_ID,id,{nombre:g.nombre,pases:g.pases,activo:c.checked});toast(c.checked?'Invitación activada':'Invitación desactivada');render()}catch(x){console.warn(x);c.checked=!c.checked;toast('No se pudo cambiar.',true)}});
-$('#gList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.edit')){e.preventDefault();$('#gList [data-a=save]').click()}if(e.key==='Escape'&&e.target.closest('.edit')){editId=null;renderGuests()}});
+$('#gList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.closest('.edit')){e.preventDefault();$('#gList [data-a=save]').click()}if(e.key==='Escape'&&e.target.closest('.edit')){editId=null;renderGuests()}});
 $$('.chip[data-gf]').forEach(c=>c.addEventListener('click',()=>{gf=c.dataset.gf;$$('.chip[data-gf]').forEach(x=>x.setAttribute('aria-pressed',x===c));renderGuests()}));
 $('#gq').addEventListener('input',e=>{gq=e.target.value;renderGuests()});
 $('#copyLinks').addEventListener('click',async()=>{const l=GUESTS.filter(g=>g.activo!==false);if(!l.length)return;toast(await copy(l.map(g=>`${g.nombre}: ${linkOf(g.id)}`).join('\n'))?`${l.length} links copiados`:'No se pudo copiar')});
@@ -448,22 +458,32 @@ $('#copyLinks').addEventListener('click',async()=>{const l=GUESTS.filter(g=>g.ac
 /* ---------- IMPORTAR ---------- */
 let PREVIEW=[];
 const HEAD_NAME=/^(nombre|nombres|invitad|familia|name|guest)/,HEAD_PASES=/^(pases|pase|cupos|cupo|lugares|personas|cantidad|no\.?\s*de|#|n[uú]mero)/;
-function cleanName(s){return String(s||'').replace(/^\s*(\d{1,4}\s*[\.\)\-–]|[•\-–\*·])\s+/,'').replace(/\s+/g,' ').replace(/^[,;:\-–\s]+|[,;:\-–\s]+$/g,'').trim()}
+const HEAD_MEM=/(nombres? para|confirma|integrante|miembro|personas que)/,HEAD_TOT=/^total/,HEAD_AD=/^adulto/,HEAD_NI=/^ni[nñ]o/;
+function cleanName(s){return String(s||'').replace(/\*+\s*$/,'').replace(/^\s*(\d{1,4}\s*[\.\)\-–]|[•\-–\*·])\s+/,'').replace(/\s+/g,' ').replace(/^[,;:\-–\s]+|[,;:\-–\s]+$/g,'').trim()}
 const isInt=v=>/^\s*\d{1,3}\s*$/.test(String(v==null?'':v));
 /* Filas de una tabla (Excel, Word, CSV) → nombres y pases */
 function fromRows(rows){
  rows=rows.map(r=>r.map(c=>String(c==null?'':c).trim())).filter(r=>r.some(Boolean));if(!rows.length)return[];
  const w=Math.max(...rows.map(r=>r.length));
- let nameCol=-1,pasesCol=-1,start=0;
- const h=rows[0].map(norm);
- h.forEach((c,i)=>{if(nameCol<0&&HEAD_NAME.test(c))nameCol=i;if(pasesCol<0&&HEAD_PASES.test(c))pasesCol=i});
- if(nameCol>=0||pasesCol>=0)start=1;
+ let nameCol=-1,pasesCol=-1,start=0,memCol=-1,totCol=-1,adCol=-1,niCol=-1;
+ const h=rows[0].map(c=>norm(c).trim());
+ h.forEach((c,i)=>{if(memCol<0&&HEAD_MEM.test(c)){memCol=i;return}if(HEAD_TOT.test(c)){totCol=i;return}if(HEAD_AD.test(c)){adCol=i;return}if(HEAD_NI.test(c)){niCol=i;return}if(nameCol<0&&HEAD_NAME.test(c))nameCol=i;if(pasesCol<0&&HEAD_PASES.test(c))pasesCol=i});
+ if(totCol>=0)pasesCol=totCol;
+ if(nameCol>=0||pasesCol>=0||memCol>=0)start=1;
  const body=rows.slice(start);
  if(nameCol<0){let best=-1;for(let i=0;i<w;i++){const sc=body.filter(r=>/[a-záéíóúñ]{2,}/i.test(r[i]||'')).length;if(sc>best){best=sc;nameCol=i}}}
- if(pasesCol<0){let best=0;for(let i=0;i<w;i++){if(i===nameCol)continue;const vals=body.map(r=>r[i]||'');const ints=vals.filter(isInt).map(Number);
+ if(pasesCol<0){let best=0;for(let i=0;i<w;i++){if(i===nameCol||i===memCol)continue;const vals=body.map(r=>r[i]||'');const ints=vals.filter(isInt).map(Number);
   const seq=ints.length>2&&ints.every((v,k)=>k===0||v===ints[k-1]+1);const small=ints.filter(v=>v>=1&&v<=30).length;
   if(!seq&&small>best&&small>=Math.max(1,body.length*.5)){best=small;pasesCol=i}}}
- return body.map(r=>({nombre:cleanName(r[nameCol]),pases:pasesCol>=0&&isInt(r[pasesCol])?Number(r[pasesCol]):1})).filter(x=>x.nombre&&/[a-záéíóúñ]/i.test(x.nombre))}
+ const num=(r,c)=>c>=0&&isInt(r[c])?Number(r[c]):null;
+ /* pases = total, o adultos + niños. Si faltan nombres de niños se completan como “Niño 1”… */
+ const extras=r=>{const ad=num(r,adCol),ni=num(r,niCol)||0,tot=num(r,pasesCol);const p=tot!=null?tot:ad!=null?ad+ni:1;const ms=memCol>=0?splitNames(r[memCol]):[];
+  const f=p-ms.length;if(ms.length&&f>0&&f<=ni)for(let i=1;i<=f;i++)ms.push(f>1?'Niño '+i:'Niño');return{pases:p,ninos:ni,mem:ms.join(', ')}};
+ return body.map(r=>({nombre:cleanName(r[nameCol]),...extras(r)})).filter(x=>x.nombre&&/[a-záéíóúñ]/i.test(x.nombre))}
+/* CSV con comillas */
+function csvRows(t,sep){const out=[];let row=[],c='',q=false;t=t.replace(/\r/g,'');for(let i=0;i<t.length;i++){const k=t[i];if(q){if(k==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=k}else if(k==='"')q=true;else if(k===sep){row.push(c);c=''}else if(k==='\n'){row.push(c);out.push(row);row=[];c=''}else c+=k}
+ if(c||row.length){row.push(c);out.push(row)}return out}
+const aviso=x=>{const n=splitNames(x.mem).length,p=Number(x.pases)||0;return !p?'Sin pases: entra desactivada':n>p?`Hay ${n} nombres y ${p} pases`:n&&n<p?`Faltan ${p-n} nombres`:!n&&p>1?'Sin nombres: confirma junta':''};
 /* Texto libre: una invitación por línea */
 function fromText(text){
  const lines=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
@@ -510,8 +530,8 @@ async function handleFile(f){if(!f)return;const ext=(f.name.split('.').pop()||''
   if(ext==='xlsx')items=fromRows(await readXlsx(await f.arrayBuffer()));
   else if(ext==='docx'){const r=await readDocx(await f.arrayBuffer());items=r.rows?fromRows(r.rows):fromText(r.text)}
   else if(ext==='pdf'){const lines=await readPdf(await f.arrayBuffer());const tab=lines.filter(l=>l.includes('\t')).length>=lines.length*.6;items=tab?fromRows(lines.map(l=>l.split('\t'))):fromText(lines.join('\n'))}
-  else if(ext==='csv'||ext==='tsv'||ext==='txt'){const t=await f.text();const sep=ext==='tsv'?'\t':(t.split('\n')[0].split(';').length>t.split('\n')[0].split(',').length?';':',');
-   items=ext==='txt'?fromText(t):fromRows(t.replace(/\r/g,'').split('\n').map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,''))))}
+  else if(ext==='csv'||ext==='tsv'||ext==='txt'){const t=(await f.text()).replace(/^\ufeff/,'');const sep=ext==='tsv'||t.split('\n')[0].includes('\t')?'\t':(t.split('\n')[0].split(';').length>t.split('\n')[0].split(',').length?';':',');
+   items=ext==='txt'?fromText(t):fromRows(csvRows(t,sep))}
   else if(ext==='xls'||ext==='doc'){$('#fileMsg').textContent='Ese formato es antiguo: guárdalo como .xlsx o .docx, o copia y pega la lista.';return}
   else{$('#fileMsg').textContent='Formato no reconocido.';return}
   $('#fileMsg').textContent=`${f.name}: encontramos ${items.length} ${plural(items.length,'invitación','invitaciones')}.`;showPreview(items)}
@@ -519,16 +539,17 @@ async function handleFile(f){if(!f)return;const ext=(f.name.split('.').pop()||''
 function showPreview(items){const have=new Set(GUESTS.map(g=>norm(g.nombre)));const seen=new Set();
  PREVIEW=items.map(it=>{const k=norm(it.nombre);const dup=have.has(k)||seen.has(k);seen.add(k);return{...it,on:!dup,dup:have.has(k)?'Ya existe':seen.size&&dup?'Repetido en la lista':''}});
  $('#pvCard').hidden=false;drawPreview();$('#pvCard').scrollIntoView({behavior:'smooth',block:'start'})}
-function drawPreview(){const sel=PREVIEW.filter(x=>x.on&&x.nombre.trim());const p=sel.reduce((s,x)=>s+(Number(x.pases)||1),0);const d=PREVIEW.filter(x=>x.dup).length;
+function drawPreview(){const sel=PREVIEW.filter(x=>x.on&&x.nombre.trim());const p=sel.reduce((s,x)=>s+(Number(x.pases)||0),0);const d=PREVIEW.filter(x=>x.dup).length;
  $('#pvTitle').textContent=`Revisa la lista (${PREVIEW.length})`;$('#pvSum').textContent=`Se agregarán ${sel.length} ${plural(sel.length,'invitación','invitaciones')} con ${p} pases.${d?` ${d} ${plural(d,'parece repetida','parecen repetidas')} y no se marcaron.`:''}`;
  $('#pvAdd').textContent=`Agregar ${sel.length}`;$('#pvAdd').disabled=!sel.length;
  if(document.activeElement&&document.activeElement.closest('#pvBody'))return;
- $('#pvBody').innerHTML=PREVIEW.map((x,i)=>`<tr data-i="${i}" class="${x.dup?'dup':''}"><td><input type="checkbox" data-k="on"${x.on?' checked':''} aria-label="Incluir"></td><td><input class="in" data-k="nombre" value="${esc(x.nombre)}"></td><td><input class="in" type="number" min="1" max="50" data-k="pases" value="${esc(x.pases)}"></td><td class="tag">${esc(x.dup||'')}</td></tr>`).join('')}
-$('#pvBody').addEventListener('input',e=>{const t=e.target,i=Number(t.closest('tr').dataset.i),k=t.dataset.k;PREVIEW[i][k]=k==='on'?t.checked:k==='pases'?Math.max(1,Number(t.value)||1):t.value;drawPreview()});
+ $('#pvBody').innerHTML=PREVIEW.map((x,i)=>`<tr data-i="${i}" class="${x.dup?'dup':''}"><td><input type="checkbox" data-k="on"${x.on?' checked':''} aria-label="Incluir"></td><td><input class="in" data-k="nombre" value="${esc(x.nombre)}"></td><td><textarea class="in" data-k="mem" rows="2" style="min-width:220px;resize:vertical">${esc(x.mem||'')}</textarea></td><td><input class="in" type="number" min="0" max="50" data-k="pases" value="${esc(x.pases)}"></td><td><input class="in" type="number" min="0" max="50" data-k="ninos" value="${esc(x.ninos||0)}"></td><td class="tag">${esc([x.dup,aviso(x)].filter(Boolean).join('. '))}</td></tr>`).join('')}
+$('#pvBody').addEventListener('input',e=>{const t=e.target,i=Number(t.closest('tr').dataset.i),k=t.dataset.k;PREVIEW[i][k]=k==='on'?t.checked:k==='pases'||k==='ninos'?Math.max(0,Number(t.value)||0):t.value;const tg=t.closest('tr').querySelector('.tag');if(tg)tg.textContent=[PREVIEW[i].dup,aviso(PREVIEW[i])].filter(Boolean).join('. ');drawPreview()});
 $('#pvBody').addEventListener('change',e=>{if(e.target.dataset.k==='on')drawPreview()});
 $('#pvCancel').addEventListener('click',()=>{PREVIEW=[];$('#pvCard').hidden=true});
-$('#pvAdd').addEventListener('click',async()=>{const sel=PREVIEW.filter(x=>x.on&&x.nombre.trim());if(!sel.length)return;const btn=$('#pvAdd');btn.disabled=true;let id=nextId(),n=0;
- try{for(const x of sel){await createGuest(x.nombre,x.pases,id++);n++;btn.textContent=`Agregando ${n}/${sel.length}…`}toast(`${n} ${plural(n,'invitado agregado','invitados agregados')}`);PREVIEW=[];$('#pvCard').hidden=true;$('#pasteBox').value='';render();location.hash='invitados'}
+$('#pvAdd').addEventListener('click',async()=>{const sel=PREVIEW.filter(x=>x.on&&x.nombre.trim());if(!sel.length)return;const btn=$('#pvAdd');btn.disabled=true;let id=nextId(),n=0,limpiar=null;
+ try{for(const x of sel){const nid=String(id++);if(DB&&!window.ADMIN_DEMO&&RSVP.some(r=>String(r.id||r._key)===nid)){if(limpiar===null)limpiar=await ask('Respuestas de prueba','Hay respuestas guardadas con números de invitación que todavía no existían, seguramente de pruebas. ¿Borrarlas para que la lista empiece limpia?','Borrar pruebas');if(limpiar)await DB.removeInvitadoCompleto(EVENT_ID,nid)}
+  await createGuest(x.nombre,x.pases,nid,{integrantes:members(x.mem),ninos:x.ninos,activo:x.pases>0});n++;btn.textContent=`Agregando ${n}/${sel.length}…`}toast(`${n} ${plural(n,'invitado agregado','invitados agregados')}`);PREVIEW=[];$('#pvCard').hidden=true;$('#pasteBox').value='';render();location.hash='invitados'}
  catch(e){console.warn(e);toast(`Se agregaron ${n}. Hubo un error con el resto; intenta de nuevo.`,true);btn.disabled=false}});
 $('#parsePaste').addEventListener('click',()=>{const items=fromText($('#pasteBox').value);if(!items.length){toast('No encontramos nombres en el texto.',true);return}showPreview(items)});
 const drop=$('#drop');drop.addEventListener('click',()=>$('#file').click());drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
