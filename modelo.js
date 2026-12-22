@@ -1,4 +1,4 @@
-/* Two Design · Datos propios de esta invitación (Boda Pedro & Judith · modelo "Antigua en blanco").
+/* Two Design · Datos propios de esta invitación (Boda Javier & Judith · modelo "Antigua en blanco").
    Qué secciones se pueden apagar, los datos de la boda, los íconos del itinerario
    y las partes que no se editan como texto. */
 window.T2D_MODELO = {
@@ -37,15 +37,15 @@ window.T2D_MODELO = {
 
   /* Datos de la boda (se pueden cambiar desde el admin) */
   DEF_DATOS: {
-    novios: "Pedro & Judith",
-    iniciales: { a: "P", b: "J" },
+    novios: "Javier & Judith",
+    iniciales: { a: "J", b: "J" },
     fecha: "2027-01-23T15:45",
     fechaLimite: "2027-01-09",
     lugar: "Iglesia Nuestra Señora de La Merced, Antigua Guatemala",
     album: "",
     banco: { banco: "Banco Industrial", tipo: "Ahorros", cuenta: "0349740", nombre: "Judith Lemus" },
     itinerario: [
-      { hora: "2:45", ampm: "p.m.", titulo: "Llegada a Antigua", detalle: "Hora sugerida", icono: "reloj" },
+      { hora: "3:00", ampm: "p.m.", titulo: "Llegada a Antigua", detalle: "Hora sugerida", icono: "reloj" },
       { hora: "3:45", ampm: "p.m.", titulo: "Ceremonia", detalle: "Iglesia Nuestra Señora de La Merced", icono: "campana" },
       { hora: "6:00", ampm: "p.m.", titulo: "Recepción", detalle: "Ruinas Claustro Santa Teresa de Jesús", icono: "brindis" }
     ],

@@ -1,4 +1,4 @@
-# Boda Pedro & Judith · 23 de enero de 2027 · Two Design
+# Boda Javier & Judith · 23 de enero de 2027 · Two Design
 
 Modelo "Antigua en blanco", hecho a partir de Jardín bordado de Antigua. La carpeta está completa
 (invitación, admin y panel) y se publica tal cual en Cloudflare Pages.
@@ -6,12 +6,12 @@ Modelo "Antigua en blanco", hecho a partir de Jardín bordado de Antigua. La car
 ## Fotos
 
 Guarda las fotos en `img/` con estos nombres exactos y aparecen solas. No hay que tocar el código.
-Mientras falte una, se ve un marco con el monograma P&J.
+Ya están puestas las fotos 1 a 4, en blanco y negro. Los espacios 5 a 8 no se ven hasta que agregues su foto.
 
 | Archivo | Dónde sale | Forma |
 | --- | --- | --- |
 | `foto-1.jpg` | Arco grande, después de la bienvenida | Vertical 3:4 |
-| `foto-2.jpg` | Galería, foto principal | Vertical 4:5 |
+| `foto-2.jpg` | Galería, foto principal | Horizontal 3:2 |
 | `foto-3.jpg`, `foto-4.jpg` | Galería | Vertical 3:4 |
 | `foto-5.jpg` | Galería, a lo ancho | Horizontal 3:2 |
 | `foto-6.jpg`, `foto-7.jpg` | Galería | Vertical 3:4 |
@@ -22,16 +22,16 @@ La galería y la foto principal se pueden apagar desde el admin.
 
 ## Antes de publicar
 
-1. En `index.html`, cambia `og:image` por la dirección completa de `img/og.jpg`.
+1. Copia `cancion.mp3` en esta carpeta, junto a `index.html`. La imagen para WhatsApp ya apunta a noscasamosjavieryjudith.thetwodesign.com.
 2. En el admin, confirma la fecha límite. Está en 9 de enero de 2027 como propuesta y cambia sola en la invitación, los mensajes y los recordatorios.
 3. En el admin, pega el enlace de la invitación y sube la lista de invitados.
 
 ## Direcciones
 
-- Invitación: `https://TU-SITIO/?id=1`
-- Panel de los novios: `https://TU-SITIO/panel?k=pj-2301`
-- Admin: `https://TU-SITIO/admin?k=CLAVE-DE-TWO-DESIGN` (la misma de siempre)
-- Para grabar video: `https://TU-SITIO/?video=1`
+- Invitación: `https://noscasamosjavieryjudith.thetwodesign.com/?id=1`
+- Panel de los novios: `https://noscasamosjavieryjudith.thetwodesign.com/panel?k=pj-2301`
+- Admin: `https://noscasamosjavieryjudith.thetwodesign.com/admin?k=CLAVE-DE-TWO-DESIGN` (la misma de siempre)
+- Para grabar video: `https://noscasamosjavieryjudith.thetwodesign.com/?video=1`
 
 ## Firebase
 

@@ -194,7 +194,7 @@ details.acc>.body{padding:0 18px 16px}
 <div id="app" hidden>
 <div class="wrap">
  <div class="band"><div class="in2">
-  <div class="brand"><img src="img/logo-two-design.png" alt="Two Design" width="188" height="92"><span class="sep"></span><div><p class="kick">Admin del evento</p><h1 id="couple">Pedro &amp; Judith</h1></div></div>
+  <div class="brand"><img src="img/logo-two-design.png" alt="Two Design" width="188" height="92"><span class="sep"></span><div><p class="kick">Admin del evento</p><h1 id="couple">Javier &amp; Judith</h1></div></div>
   <div class="meta"><span class="chipid" id="evId"></span><span class="live off" id="live"><i></i><span id="liveTxt">Conectando…</span></span><span class="saving" id="saving"></span></div>
  </div></div>
  <nav class="tabs" aria-label="Secciones del admin">
@@ -628,7 +628,7 @@ $('#featBox').addEventListener('change',async e=>{const k=e.target.dataset.feat;
 /* ---------- MENSAJES ---------- */
 function msgTpl(k){const m=AJ().mensajes||{};return m[k]||M.DEF[k]}
 function sampleVars(){const g=GUESTS.find(x=>x.activo!==false)||{id:1,nombre:'Familia Rodríguez Díaz',pases:4};const d={...(window.T2D_DEF||{}),...(CONTENT.datos||{})};
- return{nombre:g.nombre,pases:g.pases||1,link:linkOf(g.id),novios:d.novios||'Pedro & Judith',fecha_limite:M.fechaLarga(d.fechaLimite||'2027-01-09')}}
+ return{nombre:g.nombre,pases:g.pases||1,link:linkOf(g.id),novios:d.novios||'Javier & Judith',fecha_limite:M.fechaLarga(d.fechaLimite||'2027-01-09')}}
 function renderSchedule(){const d={...(window.T2D_DEF||{}),...(CONTENT.datos||{})};const fl=d.fechaLimite||'2027-01-09';const t=new Date(fl+'T12:00:00-06:00').getTime();
  const f=ms=>{const x=new Date(ms);return x.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][x.getMonth()]};
  $('#schedule').innerHTML=`<span>Fecha límite: <b>${M.fechaLarga(fl)}</b></span><span>Recordatorio 1: <b>${f(t-14*864e5)}</b></span><span>Recordatorio 2: <b>${f(t-7*864e5)}</b></span>`}
